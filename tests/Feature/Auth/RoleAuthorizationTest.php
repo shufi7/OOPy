@@ -56,8 +56,11 @@ class RoleAuthorizationTest extends TestCase
     public function test_registering_with_admin_input_never_grants_admin_access(): void
     {
         $this->post('/register?role=admin', [
-            'name' => 'Pelajar', 'email' => 'learner@example.test', 'password' => 'password123',
-            'password_confirmation' => 'password123', 'role' => 'admin',
+            'name' => 'Pelajar',
+            'email' => 'learner@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'admin',
         ])->assertRedirect('/materi');
         $this->assertSame('user', User::sole()->role);
         $this->get('/_test/admin')->assertForbidden();
@@ -79,8 +82,11 @@ class RoleAuthorizationTest extends TestCase
     {
         $this->withoutMiddleware(EnsureChapterUnlocked::class);
         foreach ([
-            '/' => 'home', '/materi' => 'materi.index', '/coding' => 'coding.index',
-            '/login' => 'login', '/register' => 'register',
+            '/' => 'home',
+            '/materi' => 'materi.index',
+            '/coding' => 'coding.index',
+            '/login' => 'login',
+            '/register' => 'register',
             '/materi/evaluasi-akhir' => 'materi.index',
             '/materi/evaluasi-akhir/ujian' => 'materi.index',
             '/materi/evaluasi-akhir/hasil' => 'materi.index',
@@ -99,7 +105,16 @@ class RoleAuthorizationTest extends TestCase
         foreach (['/', '/materi', '/materi/dasar-pemrograman-oop', '/editor'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('css/oopy/auth/auth.css');
         }
-        foreach (['kelas-dan-objek', 'enkapsulasi', 'pewarisan', 'polimorfisme', 'kelas-abstrak', 'evaluasi-akhir', 'evaluasi-akhir/ujian', 'evaluasi-akhir/hasil'] as $slug) {
+        foreach ([
+            'kelas-dan-objek',
+            'enkapsulasi',
+            'pewarisan',
+            'polimorfisme',
+            'kelas-abstrak',
+            'evaluasi-akhir',
+            'evaluasi-akhir/ujian',
+            'evaluasi-akhir/hasil'
+        ] as $slug) {
             $this->get('/materi/'.$slug)->assertRedirect(route('materi.index'));
         }
         $this->assertGuest();

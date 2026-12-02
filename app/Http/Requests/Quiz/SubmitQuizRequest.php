@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Quiz;
 
-use App\Services\ChapterQuizService;
+use App\Services\Learning\ChapterQuizService;
 use Illuminate\Support\Facades\Gate;
 
 class SubmitQuizRequest extends StartQuizRequest

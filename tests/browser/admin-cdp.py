@@ -1,6 +1,6 @@
 """Admin QA using installed Chrome and its DevTools protocol; no pip/npm packages.
 
-Run PHP fixture/router first (see docs/ADMIN_PANEL.md), then pass --browser PATH.
+Run PHP fixture/router first (see docs/admin-panel.md), then pass --browser PATH.
 Only the isolated browser fixture accounts are used. Screenshots/results go in storage.
 """
 import argparse
@@ -166,7 +166,7 @@ def main():
         assert client.evaluate("document.documentElement.scrollWidth <= innerWidth")
         results.append({"reflow": "720 CSS px (1440 viewport at 200% equivalent)", "status": "PASS"})
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from final_evaluation_cdp import run as final_evaluation_checks
+        from final_exam_cdp import run as final_evaluation_checks
         final_evaluation_checks(client, args.base, results)
         from questions_cdp import run as question_checks
         question_checks(client, args.base, results)

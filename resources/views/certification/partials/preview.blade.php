@@ -10,7 +10,7 @@
         <p class="certificate-preview-caption">Diberikan kepada</p>
         <p class="certificate-preview-name">{{ $certificate?->currentParticipantName() ?? $identity['name'] ?? '[Nama Peserta]' }}</p>
         <p>Atas penyelesaian program pembelajaran</p>
-        <p class="certificate-preview-program">{{ $certificate?->course_title ?? \App\Services\CertificateIssuanceService::COURSE }}</p>
+        <p class="certificate-preview-program">{{ $certificate?->course_title ?? \App\Services\Certification\CertificateIssuanceService::COURSE }}</p>
     </div>
     <footer class="certificate-preview-footer">
         <div>

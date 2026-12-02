@@ -31,14 +31,29 @@ class QuestionRequest extends FormRequest
         $essay = $this->input('question_type') === 'essay';
 
         return [
-            'question_version' => [Rule::requiredIf($this->route('question') !== null), 'nullable', 'string', 'size:64'],
+            'question_version' => [
+                Rule::requiredIf($this->route('question') !== null),
+                'nullable',
+                'string',
+                'size:64'
+            ],
             'quiz_id' => ['required', 'integer', Rule::exists('quizzes', 'id')],
             'question_type' => ['required', Rule::in(['multiple_choice', 'code_fill', 'essay'])],
             'question_text' => ['required', 'string', 'max:12000'],
-            'code_snippet' => [Rule::requiredIf($this->input('question_type') === 'code_fill'), 'nullable', 'string', 'max:20000'],
+            'code_snippet' => [
+                Rule::requiredIf($this->input('question_type') === 'code_fill'),
+                'nullable',
+                'string',
+                'max:20000'
+            ],
             'options' => [Rule::requiredIf($multiple), 'nullable', 'array', 'min:2', 'max:8'],
             'options.*' => ['required', 'string', 'max:4000'],
-            'correct_answer' => [Rule::requiredIf(! $essay), 'nullable', 'string', 'max:'.config('quiz.maximum_answer_length')],
+            'correct_answer' => [
+                Rule::requiredIf(! $essay),
+                'nullable',
+                'string',
+                'max:'.config('quiz.maximum_answer_length')
+            ],
             'explanation' => ['nullable', 'string', 'max:12000'],
             'essay_rubric' => ['nullable', 'string', 'max:12000'],
             'display_order' => ['required', 'integer', 'min:1', 'max:1000'],

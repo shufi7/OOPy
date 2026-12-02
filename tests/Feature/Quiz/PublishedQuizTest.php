@@ -20,7 +20,11 @@ class PublishedQuizTest extends QuizTestCase
     {
         $published = $quizField + [
             'description' => 'Deskripsi materi yang sudah dipublikasikan.',
-            'sections' => [['id' => 'bagian-terbit', 'title' => 'Bagian yang disunting', 'paragraphs' => ['Teks terbit tetap digunakan.']]],
+            'sections' => [[
+                'id' => 'bagian-terbit',
+                'title' => 'Bagian yang disunting',
+                'paragraphs' => ['Teks terbit tetap digunakan.']
+            ]],
         ];
         $record = MaterialContent::create([
             'material_id' => Material::where('slug', 'dasar-pemrograman-oop')->sole()->id,

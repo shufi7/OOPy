@@ -63,7 +63,7 @@
                             <label for="coding_exercise">Latihan Coding</label>
                             <select id="coding_exercise" name="coding_exercise" class="form-select" aria-describedby="coding-filter-help">
                                 <option value="">Semua latihan</option>
-                                @foreach(\App\Services\CodingProgressService::EXERCISES as $number => $exercise)
+                                @foreach(\App\Services\Coding\CodingProgressService::EXERCISES as $number => $exercise)
                                     <option value="{{ $exercise['key'] }}" @selected(($filters['coding_exercise'] ?? '') === $exercise['key'])>Latihan {{ $number }}</option>
                                 @endforeach
                             </select>

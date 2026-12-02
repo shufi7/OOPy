@@ -13,13 +13,33 @@ class Question extends LearningModel
 {
     public const TYPES = ['multiple_choice', 'code_fill', 'essay'];
 
-    protected $fillable = ['quiz_id', 'question_type', 'question_text', 'code_snippet', 'options', 'correct_answer', 'explanation', 'question_order', 'publication_status', 'display_order', 'revision_of_id', 'essay_rubric'];
+    protected $fillable = [
+        'quiz_id',
+        'question_type',
+        'question_text',
+        'code_snippet',
+        'options',
+        'correct_answer',
+        'explanation',
+        'question_order',
+        'publication_status',
+        'display_order',
+        'revision_of_id',
+        'essay_rubric'
+    ];
 
     protected $attributes = ['publication_status' => 'published'];
 
     protected function casts(): array
     {
-        return ['quiz_id' => 'integer', 'options' => 'array', 'correct_answer' => 'string', 'question_order' => 'integer', 'display_order' => 'integer', 'revision_of_id' => 'integer'];
+        return [
+            'quiz_id' => 'integer',
+            'options' => 'array',
+            'correct_answer' => 'string',
+            'question_order' => 'integer',
+            'display_order' => 'integer',
+            'revision_of_id' => 'integer'
+        ];
     }
 
     protected function validationRules(): array
@@ -56,7 +76,15 @@ class Question extends LearningModel
         }
 
         // Reseeding may refresh unused questions, but never silently rewrite graded history.
-        $gradingFields = ['quiz_id', 'question_type', 'question_text', 'code_snippet', 'options', 'correct_answer', 'essay_rubric'];
+        $gradingFields = [
+            'quiz_id',
+            'question_type',
+            'question_text',
+            'code_snippet',
+            'options',
+            'correct_answer',
+            'essay_rubric'
+        ];
         if ($this->exists && $this->isDirty($gradingFields) && ($this->answers()->exists()
             || DB::table('quiz_attempt_questions')->where('question_id', $this->id)->exists())) {
             throw ValidationException::withMessages(['question_text' => 'Version answered questions before changing their content or grading contract.']);
@@ -66,8 +94,19 @@ class Question extends LearningModel
     public function validateForPublication(): void
     {
         Validator::make($this->attributesToArray(), array_replace($this->validationRules(), [
-            'options' => ['nullable', 'array', 'min:2', 'max:8', Rule::requiredIf($this->question_type === 'multiple_choice')],
-            'correct_answer' => ['nullable', 'string', 'max:'.config('quiz.maximum_answer_length'), Rule::requiredIf($this->question_type !== 'essay')],
+            'options' => [
+                'nullable',
+                'array',
+                'min:2',
+                'max:8',
+                Rule::requiredIf($this->question_type === 'multiple_choice')
+            ],
+            'correct_answer' => [
+                'nullable',
+                'string',
+                'max:'.config('quiz.maximum_answer_length'),
+                Rule::requiredIf($this->question_type !== 'essay')
+            ],
         ]))->validate();
         $this->validateRelationships();
         if ($this->question_type === 'code_fill') {

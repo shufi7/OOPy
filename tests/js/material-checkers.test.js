@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { exercises } from '../browser/chapters.mjs';
+import { exercises } from '../browser/chapter-fixtures.mjs';
 
 for (const exercise of exercises) {
     test(`${exercise.slug}: starter, incorrect behavior, real execution and alternative solutions`, () => {
@@ -10,9 +10,16 @@ for (const exercise of exercises) {
         ], { encoding: 'utf8' });
         assert.equal(php.status, 0, php.stderr);
         const config = JSON.parse(php.stdout);
-        const sources = [config.files, ...exercise.incorrect.map((entry) => entry.source), exercise.solution, ...exercise.alternatives, ...(exercise.runtimeErrors || []).map(entry => entry.source)];
+        const sources = [
+            config.files,
+            ...exercise.incorrect.map((entry) => entry.source),
+            exercise.solution,
+            ...exercise.alternatives,
+            ...(exercise.runtimeErrors || []).map(entry => entry.source)
+        ];
         const python = spawnSync(process.env.OOPY_PYTHON || 'python', ['tests/js/checker-harness.py'], {
-            input: JSON.stringify({ checker: config.checker, sources }), encoding: 'utf8',
+            input: JSON.stringify({ checker: config.checker, sources }),
+            encoding: 'utf8',
         });
         assert.equal(python.status, 0, python.stderr);
         const reports = JSON.parse(python.stdout);

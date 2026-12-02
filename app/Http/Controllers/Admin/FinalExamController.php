@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GradeFinalExamRequest;
 use App\Models\FinalExamAttempt;
-use App\Services\FinalExamService;
+use App\Services\Evaluation\FinalExamService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 

@@ -70,8 +70,10 @@ class RegistrationTest extends TestCase
     {
         $this->post('/register', [])->assertSessionHasErrors(['name', 'email', 'password']);
         $this->post('/register', $this->validData([
-            'name' => str_repeat('a', 256), 'email' => 'bukan-email',
-            'password' => 'pendek', 'password_confirmation' => 'pendek',
+            'name' => str_repeat('a', 256),
+            'email' => 'bukan-email',
+            'password' => 'pendek',
+            'password_confirmation' => 'pendek',
         ]))->assertSessionHasErrors(['name', 'email', 'password']);
         $this->post('/register', $this->validData(['email' => str_repeat('a', 245).'@example.test']))
             ->assertSessionHasErrors('email');

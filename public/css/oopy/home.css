@@ -5,22 +5,102 @@
     color: var(--oopy-text);
 }
 
-body:has(.oopy-home) .site-navbar { width: min(1280px, calc(100% - 48px)); }
-body:has(.oopy-home) .site-footer { border-top-color: transparent; background: var(--oopy-surface); }
+body:has(.oopy-home) .site-navbar {
+    width: min(1280px, calc(100% - 48px));
+}
 
-.oopy-home .home-container { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
-.oopy-home .home-hero-region { position: relative; isolation: isolate; }
-.oopy-home .home-hero-background { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.oopy-home .home-hero-background svg { position: relative; left: 50%; display: block; width: 100%; min-width: 1100px; height: 100%; transform: translateX(-50%); }
-.oopy-home .home-hero { display: grid; align-items: center; gap: 24px; padding-block: 24px 28px; }
-.oopy-home .home-intro { min-width: 0; }
-.oopy-home .hero-title { margin: 0 0 18px; color: var(--oopy-ink); font-size: clamp(2rem, 3.6vw, 3.25rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.15; text-wrap: balance; }
-.oopy-home .hero-title span { display: block; color: var(--oopy-action); }
-.oopy-home .hero-description { max-width: 62ch; margin: 0; font-size: 1.125rem; line-height: 1.55; }
-.oopy-home .home-actions { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 28px; }
-.oopy-home .home-actions .btn { min-width: 212px; min-height: 56px; padding: 12px 24px; border-radius: 10px; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
-.oopy-home .home-actions .btn-hero-start { min-width: 224px; gap: 16px; }
-.oopy-home .home-actions .bi { font-size: 1.4rem; }
+body:has(.oopy-home) .site-footer {
+    border-top-color: transparent;
+    background: var(--oopy-surface);
+}
+
+.oopy-home .home-container {
+    width: min(1280px, calc(100% - 48px));
+    margin-inline: auto;
+}
+
+.oopy-home .home-hero-region {
+    position: relative;
+    isolation: isolate;
+}
+
+.oopy-home .home-hero-background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.oopy-home .home-hero-background svg {
+    position: relative;
+    left: 50%;
+    display: block;
+    width: 100%;
+    min-width: 1100px;
+    height: 100%;
+    transform: translateX(-50%);
+}
+
+.oopy-home .home-hero {
+    display: grid;
+    align-items: center;
+    gap: 24px;
+    padding-block: 24px 28px;
+}
+
+.oopy-home .home-intro {
+    min-width: 0;
+}
+
+.oopy-home .hero-title {
+    margin: 0 0 18px;
+    color: var(--oopy-ink);
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -.04em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.oopy-home .hero-title span {
+    display: block;
+    color: var(--oopy-action);
+}
+
+.oopy-home .hero-description {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+}
+
+.oopy-home .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-top: 28px;
+}
+
+.oopy-home .home-actions .btn {
+    min-width: 212px;
+    min-height: 56px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.oopy-home .home-actions .btn-hero-start {
+    min-width: 224px;
+    gap: 16px;
+}
+
+.oopy-home .home-actions .bi {
+    font-size: 1.4rem;
+}
+
 .oopy-home .btn-home-secondary {
     --bs-btn-color: var(--oopy-action);
     --bs-btn-bg: var(--oopy-surface);
@@ -33,85 +113,438 @@ body:has(.oopy-home) .site-footer { border-top-color: transparent; background: v
     --bs-btn-active-border-color: var(--oopy-action-active);
     --bs-btn-focus-shadow-rgb: 7, 109, 113;
 }
-.oopy-home .home-actions .btn, .oopy-home .home-account-note .btn { transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
-.oopy-home .btn-hero-start, .oopy-home .home-account-note .btn-brand { border-bottom: 2px solid var(--oopy-action-active); box-shadow: 0 2px 0 var(--oopy-action-active), 0 6px 12px rgb(6 95 99 / 10%); }
-.oopy-home .home-actions .btn:hover, .oopy-home .home-account-note .btn:hover { transform: translateY(-1px); }
-.oopy-home .home-actions .btn:active, .oopy-home .home-account-note .btn:active { transform: translateY(2px); box-shadow: inset 0 2px 3px rgb(6 95 99 / 12%), 0 1px 0 var(--oopy-action-active); }
-.oopy-home .home-actions .btn:focus-visible, .oopy-home .home-account-note .btn:focus-visible { outline: 3px solid var(--oopy-action-active); outline-offset: 4px; }
-.oopy-home .home-identity { position: relative; display: grid; place-items: center; min-width: 0; isolation: isolate; }
-.oopy-home .home-identity::after { content: ''; position: absolute; z-index: -1; bottom: 12px; width: min(72%, 320px); height: 22px; border-radius: 50%; background: rgb(17 153 158 / 12%); }
-.oopy-home .hero-logo { display: block; width: min(100%, 280px); height: auto; object-fit: contain; }
 
-.oopy-home .home-sections { display: grid; gap: 32px; padding-top: 12px; }
-.oopy-home .home-section-heading { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: clamp(16px, 2vw, 24px); }
-.oopy-home .home-section-heading::before, .oopy-home .home-section-heading::after { content: ''; flex: 1; height: 1px; background: var(--oopy-line); }
-.oopy-home .home-section-heading h2 { margin: 0; color: var(--oopy-ink); font-size: clamp(1.625rem, 2.3vw, 2rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.25; text-align: center; text-wrap: balance; }
-.oopy-home .home-steps { --step-gap: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--step-gap); margin: 0; padding: 0; list-style: none; }
-.oopy-home .home-step { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 14px; min-width: 0; padding: 16px; border: 1px solid var(--oopy-line); border-radius: 16px; background: var(--oopy-surface); }
-.oopy-home .home-step-symbol { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--oopy-action); }
-.oopy-home .home-step-icon { position: relative; display: block; font-size: 2.125rem; line-height: 1; }
-.oopy-home .home-step-code { position: absolute; top: 50%; left: 50%; font-size: .875rem; transform: translate(-50%, -65%); }
-.oopy-home .home-step-number { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--oopy-brand-mint); color: var(--oopy-action); font-size: .875rem; font-weight: 800; }
-.oopy-home .home-step-copy { min-width: 0; }
-.oopy-home .home-step h3 { margin: 0 0 4px; color: var(--oopy-ink); font-size: 1.25rem; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; }
-.oopy-home .home-step p { margin: 0; font-size: .875rem; line-height: 1.5; }
-.oopy-home .home-step-arrow { display: none; }
+.oopy-home .home-actions .btn, .oopy-home .home-account-note .btn {
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
 
-.oopy-home .home-learning-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.oopy-home .home-features { min-width: 0; padding: 12px 20px; border: 1px solid var(--oopy-line); border-radius: 20px; background: var(--oopy-surface); box-shadow: 0 6px 14px rgb(6 95 99 / 4%); }
-.oopy-home .home-learning-list { margin: 0; }
-.oopy-home .home-learning-list > div { position: relative; min-height: 68px; padding: 10px 8px 10px 100px; }
-.oopy-home .home-learning-list > div + div { border-top: 1px solid var(--oopy-line); }
-.oopy-home .home-learning-list dt { margin: 0 0 3px; color: var(--oopy-ink); font-size: 1.0625rem; font-weight: 800; line-height: 1.35; }
-.oopy-home .home-learning-list dd { margin: 0; font-size: .875rem; line-height: 1.55; }
-.oopy-home .home-feature-icon { position: absolute; left: 8px; top: 50%; display: grid; place-items: center; width: 64px; height: 48px; border-radius: 12px; background: var(--oopy-brand-mint); color: var(--oopy-action); transform: translateY(-50%); }
-.oopy-home .home-feature-icon .bi { font-size: 2rem; line-height: 1; }
-.oopy-home .home-account-note { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 16px; min-width: 0; padding: 28px 32px; border: 1px solid var(--oopy-brand-mint); border-radius: 20px; background: var(--oopy-brand-mint) linear-gradient(125deg, #F0FCF7, var(--oopy-brand-mint)); }
-.oopy-home .home-account-copy { position: relative; z-index: 1; min-width: 0; }
-.oopy-home .home-account-note h2 { margin: 0 0 12px; color: var(--oopy-ink); font-size: 1.75rem; font-weight: 800; line-height: 1.25; letter-spacing: -.035em; text-wrap: balance; }
-.oopy-home .home-account-note p { margin: 0 0 20px; font-size: 1rem; line-height: 1.55; }
-.oopy-home .home-account-note .btn { min-height: 48px; padding: 10px 20px; border-radius: 10px; font-size: 1rem; font-weight: 700; gap: 12px; }
-.oopy-home .home-account-art { width: min(100%, 230px); justify-self: center; }
-.oopy-home .home-progress-illustration { display: block; width: 100%; height: auto; }
+.oopy-home .btn-hero-start, .oopy-home .home-account-note .btn-brand {
+    border-bottom: 2px solid var(--oopy-action-active);
+    box-shadow: 0 2px 0 var(--oopy-action-active), 0 6px 12px rgb(6 95 99 / 10%);
+}
+
+.oopy-home .home-actions .btn:hover, .oopy-home .home-account-note .btn:hover {
+    transform: translateY(-1px);
+}
+
+.oopy-home .home-actions .btn:active, .oopy-home .home-account-note .btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 3px rgb(6 95 99 / 12%), 0 1px 0 var(--oopy-action-active);
+}
+
+.oopy-home .home-actions .btn:focus-visible, .oopy-home .home-account-note .btn:focus-visible {
+    outline: 3px solid var(--oopy-action-active);
+    outline-offset: 4px;
+}
+
+.oopy-home .home-identity {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    isolation: isolate;
+}
+
+.oopy-home .home-identity::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    bottom: 12px;
+    width: min(72%, 320px);
+    height: 22px;
+    border-radius: 50%;
+    background: rgb(17 153 158 / 12%);
+}
+
+.oopy-home .hero-logo {
+    display: block;
+    width: min(100%, 280px);
+    height: auto;
+    object-fit: contain;
+}
+
+.oopy-home .home-sections {
+    display: grid;
+    gap: 32px;
+    padding-top: 12px;
+}
+
+.oopy-home .home-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: clamp(16px, 2vw, 24px);
+}
+
+.oopy-home .home-section-heading::before, .oopy-home .home-section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--oopy-line);
+}
+
+.oopy-home .home-section-heading h2 {
+    margin: 0;
+    color: var(--oopy-ink);
+    font-size: clamp(1.625rem, 2.3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.oopy-home .home-steps {
+    --step-gap: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--step-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.oopy-home .home-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--oopy-line);
+    border-radius: 16px;
+    background: var(--oopy-surface);
+}
+
+.oopy-home .home-step-symbol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--oopy-action);
+}
+
+.oopy-home .home-step-icon {
+    position: relative;
+    display: block;
+    font-size: 2.125rem;
+    line-height: 1;
+}
+
+.oopy-home .home-step-code {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: .875rem;
+    transform: translate(-50%, -65%);
+}
+
+.oopy-home .home-step-number {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--oopy-brand-mint);
+    color: var(--oopy-action);
+    font-size: .875rem;
+    font-weight: 800;
+}
+
+.oopy-home .home-step-copy {
+    min-width: 0;
+}
+
+.oopy-home .home-step h3 {
+    margin: 0 0 4px;
+    color: var(--oopy-ink);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    line-height: 1.25;
+}
+
+.oopy-home .home-step p {
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.oopy-home .home-step-arrow {
+    display: none;
+}
+
+.oopy-home .home-learning-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+}
+
+.oopy-home .home-features {
+    min-width: 0;
+    padding: 12px 20px;
+    border: 1px solid var(--oopy-line);
+    border-radius: 20px;
+    background: var(--oopy-surface);
+    box-shadow: 0 6px 14px rgb(6 95 99 / 4%);
+}
+
+.oopy-home .home-learning-list {
+    margin: 0;
+}
+
+.oopy-home .home-learning-list > div {
+    position: relative;
+    min-height: 68px;
+    padding: 10px 8px 10px 100px;
+}
+
+.oopy-home .home-learning-list > div + div {
+    border-top: 1px solid var(--oopy-line);
+}
+
+.oopy-home .home-learning-list dt {
+    margin: 0 0 3px;
+    color: var(--oopy-ink);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.oopy-home .home-learning-list dd {
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+.oopy-home .home-feature-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--oopy-brand-mint);
+    color: var(--oopy-action);
+    transform: translateY(-50%);
+}
+
+.oopy-home .home-feature-icon .bi {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.oopy-home .home-account-note {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 28px 32px;
+    border: 1px solid var(--oopy-brand-mint);
+    border-radius: 20px;
+    background: var(--oopy-brand-mint) linear-gradient(125deg, #F0FCF7, var(--oopy-brand-mint));
+}
+
+.oopy-home .home-account-copy {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.oopy-home .home-account-note h2 {
+    margin: 0 0 12px;
+    color: var(--oopy-ink);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+.oopy-home .home-account-note p {
+    margin: 0 0 20px;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.oopy-home .home-account-note .btn {
+    min-height: 48px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    gap: 12px;
+}
+
+.oopy-home .home-account-art {
+    width: min(100%, 230px);
+    justify-self: center;
+}
+
+.oopy-home .home-progress-illustration {
+    display: block;
+    width: 100%;
+    height: auto;
+}
 
 @media (min-width: 768px) {
-    .oopy-home .home-hero { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 28px; padding-block: 12px 20px; }
-    .oopy-home .hero-logo { width: min(100%, 320px); }
-    .oopy-home .home-steps { --step-gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .oopy-home .home-step { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-    .oopy-home .home-step-symbol { flex-direction: row; gap: 10px; }
-    .oopy-home .home-account-note { grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr); }
+    .oopy-home .home-hero {
+        grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+        gap: 28px;
+        padding-block: 12px 20px;
+    }
+
+    .oopy-home .hero-logo {
+        width: min(100%, 320px);
+    }
+
+    .oopy-home .home-steps {
+        --step-gap: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .oopy-home .home-step {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 20px;
+    }
+
+    .oopy-home .home-step-symbol {
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    .oopy-home .home-account-note {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr);
+    }
 }
+
 @media (min-width: 992px) {
-    .oopy-home .home-hero { gap: 32px; }
-    .oopy-home .hero-logo { width: min(100%, 360px); }
-    .oopy-home .home-learning-content { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 36px; }
+    .oopy-home .home-hero {
+        gap: 32px;
+    }
+
+    .oopy-home .hero-logo {
+        width: min(100%, 360px);
+    }
+
+    .oopy-home .home-learning-content {
+        grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+        gap: 36px;
+    }
 }
+
 @media (min-width: 1200px) {
-    .oopy-home .home-hero-region { margin-top: -12px; }
-    .oopy-home .home-hero { padding: 8px 72px 16px; }
-    .oopy-home .home-identity { margin-top: -28px; margin-bottom: -12px; }
-    .oopy-home .hero-logo { width: min(100%, 390px); }
-    .oopy-home .home-steps { --step-gap: 44px; }
-    .oopy-home .home-step { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
-    .oopy-home .home-step-symbol { flex-direction: column; align-self: stretch; justify-content: center; gap: 6px; padding-right: 12px; border-right: 1px solid var(--oopy-line); }
-    .oopy-home .home-step-arrow { display: grid; place-items: center; position: absolute; left: calc(100% + 1px); top: 50%; width: var(--step-gap); color: var(--oopy-action); font-size: 1.25rem; line-height: 1; transform: translateY(-50%); pointer-events: none; }
+    .oopy-home .home-hero-region {
+        margin-top: -12px;
+    }
+
+    .oopy-home .home-hero {
+        padding: 8px 72px 16px;
+    }
+
+    .oopy-home .home-identity {
+        margin-top: -28px;
+        margin-bottom: -12px;
+    }
+
+    .oopy-home .hero-logo {
+        width: min(100%, 390px);
+    }
+
+    .oopy-home .home-steps {
+        --step-gap: 44px;
+    }
+
+    .oopy-home .home-step {
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .oopy-home .home-step-symbol {
+        flex-direction: column;
+        align-self: stretch;
+        justify-content: center;
+        gap: 6px;
+        padding-right: 12px;
+        border-right: 1px solid var(--oopy-line);
+    }
+
+    .oopy-home .home-step-arrow {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: calc(100% + 1px);
+        top: 50%;
+        width: var(--step-gap);
+        color: var(--oopy-action);
+        font-size: 1.25rem;
+        line-height: 1;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
 }
+
 @media (max-width: 767.98px) {
-    .oopy-home .home-section-heading::before, .oopy-home .home-section-heading::after { display: none; }
-    .oopy-home .home-step h3 { font-size: 1.125rem; }
-    .oopy-home .home-account-note { padding: 24px; }
-    .oopy-home .home-account-art { width: min(100%, 210px); }
+    .oopy-home .home-section-heading::before, .oopy-home .home-section-heading::after {
+        display: none;
+    }
+
+    .oopy-home .home-step h3 {
+        font-size: 1.125rem;
+    }
+
+    .oopy-home .home-account-note {
+        padding: 24px;
+    }
+
+    .oopy-home .home-account-art {
+        width: min(100%, 210px);
+    }
 }
+
 @media (max-width: 575.98px) {
-    body:has(.oopy-home) .site-navbar, .oopy-home .home-container { width: calc(100% - 32px); }
-    .oopy-home .home-actions { flex-direction: column; }
-    .oopy-home .home-actions .btn { width: 100%; min-width: 0; }
-    .oopy-home .hero-description { font-size: 1rem; line-height: 1.65; }
-    .oopy-home .home-features { padding-inline: 12px; }
-    .oopy-home .home-learning-list > div { padding-left: 76px; padding-right: 0; }
-    .oopy-home .home-feature-icon { left: 0; width: 56px; }
+    body:has(.oopy-home) .site-navbar, .oopy-home .home-container {
+        width: calc(100% - 32px);
+    }
+
+    .oopy-home .home-actions {
+        flex-direction: column;
+    }
+
+    .oopy-home .home-actions .btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .oopy-home .hero-description {
+        font-size: 1rem;
+        line-height: 1.65;
+    }
+
+    .oopy-home .home-features {
+        padding-inline: 12px;
+    }
+
+    .oopy-home .home-learning-list > div {
+        padding-left: 76px;
+        padding-right: 0;
+    }
+
+    .oopy-home .home-feature-icon {
+        left: 0;
+        width: 56px;
+    }
 }
+
 @media (prefers-reduced-motion: reduce) {
-    .oopy-home .home-actions .btn, .oopy-home .home-account-note .btn { transition: none; transform: none !important; }
+    .oopy-home .home-actions .btn, .oopy-home .home-account-note .btn {
+        transition: none;
+        transform: none !important;
+    }
 }

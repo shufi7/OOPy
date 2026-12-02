@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Exercise;
 use App\Models\Material;
-use App\Services\CodingExerciseCatalog;
+use App\Services\Coding\CodingExerciseCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;

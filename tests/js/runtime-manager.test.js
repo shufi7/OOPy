@@ -9,10 +9,19 @@ const originalWorker = globalThis.Worker;
 beforeEach(() => {
     workers = [];
     globalThis.Worker = class {
-        constructor() { this.sent = []; workers.push(this); }
-        postMessage(data) { this.sent.push(data); }
-        terminate() { this.terminated = true; }
-        emit(data) { this.onmessage({ data }); }
+        constructor() {
+            this.sent = [];
+            workers.push(this);
+        }
+        postMessage(data) {
+            this.sent.push(data);
+        }
+        terminate() {
+            this.terminated = true;
+        }
+        emit(data) {
+            this.onmessage({ data });
+        }
     };
     manager = new RuntimeManager();
 });

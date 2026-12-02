@@ -25,7 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (rows.children.length >= max) return;
         const index = nextRowIndex(rows, dataName);
         rows.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll(placeholder, String(index)));
-        const addSelector = { 'data-media-template': '[data-add-media]', 'data-option-template': '[data-add-option]', 'data-visual-item-template': '[data-add-visual-item]' }[templateName];
+        const addSelector = {
+            'data-media-template': '[data-add-media]',
+            'data-option-template': '[data-add-option]',
+            'data-visual-item-template': '[data-add-visual-item]'
+        }[templateName];
         const addButton = card.querySelector(addSelector);
         if (addButton) addButton.disabled = rows.children.length >= max;
         rows.lastElementChild?.querySelector('input,select,textarea')?.focus();
@@ -73,21 +77,39 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (!card) return;
-        if (target.closest('[data-add-media]')) addFromTemplate(card, 'data-media-template', '__MEDIA_INDEX__', 'mediaIndex', 'data-media-rows');
+        if (target.closest('[data-add-media]')) addFromTemplate(
+            card,
+            'data-media-template',
+            '__MEDIA_INDEX__',
+            'mediaIndex',
+            'data-media-rows'
+        );
         if (target.closest('[data-remove-media]')) {
             target.closest('[data-media-row]')?.remove();
             card.querySelector('[data-add-media]')?.removeAttribute('disabled');
         }
         if (target.closest('[data-move-media-up]')) moveRow(target.closest('[data-media-row]'), -1, 'mediaIndex', 'media');
         if (target.closest('[data-move-media-down]')) moveRow(target.closest('[data-media-row]'), 1, 'mediaIndex', 'media');
-        if (target.closest('[data-add-option]')) addFromTemplate(card, 'data-option-template', '__OPTION_INDEX__', 'optionIndex', 'data-option-rows');
+        if (target.closest('[data-add-option]')) addFromTemplate(
+            card,
+            'data-option-template',
+            '__OPTION_INDEX__',
+            'optionIndex',
+            'data-option-rows'
+        );
         if (target.closest('[data-remove-option]')) {
             target.closest('[data-option-row]')?.remove();
             card.querySelector('[data-add-option]')?.removeAttribute('disabled');
         }
         if (target.closest('[data-move-option-up]')) moveRow(target.closest('[data-option-row]'), -1, 'optionIndex', 'options');
         if (target.closest('[data-move-option-down]')) moveRow(target.closest('[data-option-row]'), 1, 'optionIndex', 'options');
-        if (target.closest('[data-add-visual-item]')) addFromTemplate(card, 'data-visual-item-template', '__VISUAL_INDEX__', 'visualItemIndex', 'data-visual-item-rows');
+        if (target.closest('[data-add-visual-item]')) addFromTemplate(
+            card,
+            'data-visual-item-template',
+            '__VISUAL_INDEX__',
+            'visualItemIndex',
+            'data-visual-item-rows'
+        );
         if (target.closest('[data-remove-visual-item]')) {
             target.closest('[data-visual-item-row]')?.remove();
             card.querySelector('[data-add-visual-item]')?.removeAttribute('disabled');
@@ -125,9 +147,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (form) {
         let dirty = false;
-        form.addEventListener('input', () => { dirty = true; });
-        form.addEventListener('change', () => { dirty = true; });
-        form.addEventListener('submit', () => { dirty = false; });
+        form.addEventListener('input', () => {
+            dirty = true;
+        });
+        form.addEventListener('change', () => {
+            dirty = true;
+        });
+        form.addEventListener('submit', () => {
+            dirty = false;
+        });
         window.addEventListener('beforeunload', event => {
             if (!dirty) return;
             event.preventDefault();
@@ -164,7 +192,9 @@ function previewCheck(card) {
     const config = {
         kind: read('learning_check][kind]')?.value || 'Coba pahami',
         prompt: read('learning_check][prompt]')?.value || 'Pertanyaan aktivitas',
-        code: read('learning_check][code]')?.value || '', options, visualization,
+        code: read('learning_check][code]')?.value || '',
+        options,
+        visualization,
     };
     wrapper.hidden = false;
     section.querySelector('[data-learning-check-slot]')?.replaceChildren();

@@ -62,7 +62,11 @@ class QuizSubmissionTest extends QuizTestCase
         $this->postJson($attempt['submit_url'], $foreign)->assertUnprocessable()->assertJsonValidationErrors('answers.0.question_id');
         $foreign['answers'][0]['question_id'] = 999999;
         $this->postJson($attempt['submit_url'], $foreign)->assertUnprocessable();
-        $this->assertDatabaseHas('quiz_attempts', ['id' => $attempt['attempt_id'], 'status' => 'in_progress', 'score' => null]);
+        $this->assertDatabaseHas('quiz_attempts', [
+            'id' => $attempt['attempt_id'],
+            'status' => 'in_progress',
+            'score' => null
+        ]);
         $this->assertDatabaseCount('quiz_answers', 0);
         $this->assertDatabaseCount('user_progress', 0);
     }
@@ -71,7 +75,16 @@ class QuizSubmissionTest extends QuizTestCase
     {
         $this->actingAs(User::factory()->create());
         $attempt = $this->start();
-        foreach ([[0, -1], [0, 4], [0, '0'], [0, true], [3, 123], [3, []], [3, '   '], [3, str_repeat('a', 1001)]] as [$index, $answer]) {
+        foreach ([
+            [0, -1],
+            [0, 4],
+            [0, '0'],
+            [0, true],
+            [3, 123],
+            [3, []],
+            [3, '   '],
+            [3, str_repeat('a', 1001)]
+        ] as [$index, $answer]) {
             $payload = $this->answers($this->quiz());
             $payload['answers'][$index]['answer'] = $answer;
             $this->postJson($attempt['submit_url'], $payload)->assertUnprocessable()->assertJsonValidationErrors("answers.$index.answer");
@@ -90,7 +103,12 @@ class QuizSubmissionTest extends QuizTestCase
         $this->postJson($attempt['submit_url'], $this->answers($quiz))->assertStatus(503);
         $this->assertDatabaseCount('quiz_answers', 0);
         $this->assertDatabaseCount('user_progress', 0);
-        $this->assertDatabaseHas('quiz_attempts', ['id' => $attempt['attempt_id'], 'status' => 'in_progress', 'score' => null, 'completed_at' => null]);
+        $this->assertDatabaseHas('quiz_attempts', [
+            'id' => $attempt['attempt_id'],
+            'status' => 'in_progress',
+            'score' => null,
+            'completed_at' => null
+        ]);
         DB::statement('DROP TRIGGER test_quiz_insert_failure');
         $this->postJson($attempt['submit_url'], $this->answers($quiz))->assertOk()->assertJsonPath('result.passed', true);
         $this->assertDatabaseCount('quiz_answers', 5);

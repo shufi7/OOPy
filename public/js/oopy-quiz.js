@@ -99,13 +99,17 @@ document.querySelectorAll('[data-oopy-quiz]').forEach((root) => {
             }
             updatePassingMessage();
             return data;
-        }).finally(() => { starting = null; });
+        }).finally(() => {
+            starting = null;
+        });
         return starting;
     }
 
     function beginInteraction() {
         // Start lazily, never merely because a page was loaded/refreshed.
-        startAttempt().catch((error) => { find('validation').textContent = error.message; });
+        startAttempt().catch((error) => {
+            find('validation').textContent = error.message;
+        });
     }
 
     function setBusy(value) {
@@ -241,7 +245,10 @@ document.querySelectorAll('[data-oopy-quiz]').forEach((root) => {
                 throw new Error('Paket soal telah diperbarui. Jawab seluruh soal sebelum mengumpulkan.');
             }
             const data = await request(active.submit_url, {
-                answers: questions.map((question, index) => ({ question_id: question.question_id, answer: answers[index] })),
+                answers: questions.map((question, index) => ({
+                    question_id: question.question_id,
+                    answer: answers[index]
+                })),
             });
             const result = data.result;
             if (!result || typeof result.passed !== 'boolean' || typeof data.progress?.next_unlocked !== 'boolean'
@@ -285,7 +292,10 @@ document.querySelectorAll('[data-oopy-quiz]').forEach((root) => {
         find('validation').textContent = '';
         beginInteraction();
         if (current === questions.length - 1) finish();
-        else { current += 1; renderQuestion(); }
+        else {
+            current += 1;
+            renderQuestion();
+        }
     });
     find('previous').addEventListener('click', () => {
         if (current === 0 || completed || busy) return;
@@ -321,5 +331,7 @@ document.querySelectorAll('[data-oopy-quiz]').forEach((root) => {
         if (submittedOnThisPage) return;
         previouslyPassed = progress.next_unlocked === true;
         updateNavigation();
-    }).catch((error) => { find('validation').textContent = error.message; });
+    }).catch((error) => {
+        find('validation').textContent = error.message;
+    });
 });

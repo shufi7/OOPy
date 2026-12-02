@@ -12,11 +12,22 @@ if (directory) await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'msedge', headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
-const results = { layouts: [], colors: [], interactions: [], errors: [], googleLive: 'NOT TESTED: OAuth credentials required' };
+const results = {
+    layouts: [],
+    colors: [],
+    interactions: [],
+    errors: [],
+    googleLive: 'NOT TESTED: OAuth credentials required'
+};
 page.on('pageerror', error => results.errors.push(error.message));
 const visit = async path => assert.equal((await page.goto(base + path)).status(), 200, path);
-const record = message => { results.interactions.push(message); console.log(`PASS ${message}`); };
-const screenshot = async name => { if (directory) await page.screenshot({ path: join(directory, name + '.png') }); };
+const record = message => {
+    results.interactions.push(message);
+    console.log(`PASS ${message}`);
+};
+const screenshot = async name => {
+    if (directory) await page.screenshot({ path: join(directory, name + '.png') });
+};
 const layout = async name => {
     const data = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth }));
     assert.ok(data.scroll <= data.width + 1, `${name}: ${JSON.stringify(data)}`);
@@ -26,7 +37,10 @@ const luminance = rgb => rgb.match(/[\d.]+/g).slice(0, 3).map(Number)
     .map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
     .reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
 const contrast = async locator => {
-    const colors = await locator.evaluate(el => ({ color: getComputedStyle(el).color, background: getComputedStyle(el).backgroundColor }));
+    const colors = await locator.evaluate(el => ({
+        color: getComputedStyle(el).color,
+        background: getComputedStyle(el).backgroundColor
+    }));
     const values = [luminance(colors.color), luminance(colors.background)];
     const ratio = (Math.max(...values) + .05) / (Math.min(...values) + .05);
     assert.ok(ratio >= 4.5, JSON.stringify({ ...colors, ratio }));

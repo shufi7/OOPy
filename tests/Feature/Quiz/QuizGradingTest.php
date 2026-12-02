@@ -24,7 +24,12 @@ class QuizGradingTest extends QuizTestCase
             ->assertJsonPath('result.score', $score)->assertJsonPath('result.correct_count', $correct)
             ->assertJsonPath('result.incorrect_count', 5 - $correct)->assertJsonPath('result.passed', $passed)
             ->assertJsonPath('progress.next_unlocked', $passed);
-        $this->assertDatabaseHas('quiz_attempts', ['id' => $attempt['attempt_id'], 'user_id' => $user->id, 'status' => 'completed', 'score' => $score]);
+        $this->assertDatabaseHas('quiz_attempts', [
+            'id' => $attempt['attempt_id'],
+            'user_id' => $user->id,
+            'status' => 'completed',
+            'score' => $score
+        ]);
         $this->assertDatabaseCount('quiz_answers', 5);
         $this->assertDatabaseHas('user_progress', ['user_id' => $user->id, 'status' => $passed ? 'completed' : 'in_progress']);
         $this->assertSame($passed, $response->json('progress.completed_at') !== null);
@@ -55,13 +60,21 @@ class QuizGradingTest extends QuizTestCase
             ->assertOk()->assertJsonPath('result.correct_count', 3)->assertJsonPath('result.passed', false);
         $this->postJson($this->start('kelas-dan-objek')['submit_url'], $this->answers($quiz))
             ->assertOk()->assertJsonPath('result.correct_count', 5);
-        $this->assertDatabaseHas('quiz_answers', ['question_id' => $quiz->questions[3]->id, 'answer_text' => 'self.nama = nama', 'is_correct' => true]);
+        $this->assertDatabaseHas('quiz_answers', [
+            'question_id' => $quiz->questions[3]->id,
+            'answer_text' => 'self.nama = nama',
+            'is_correct' => true
+        ]);
     }
 
     public function test_code_fill_preserves_the_original_javascript_trim_semantics(): void
     {
         $this->actingAs(User::factory()->create());
-        foreach ([["\u{00A0}\u{2028}return\u{FEFF}\u{3000}", 5], ["\u{200B}return\u{200B}", 4], ["\0return\0", 4]] as [$answer, $correct]) {
+        foreach ([
+            ["\u{00A0}\u{2028}return\u{FEFF}\u{3000}", 5],
+            ["\u{200B}return\u{200B}", 4],
+            ["\0return\0", 4]
+        ] as [$answer, $correct]) {
             $payload = $this->answers($this->quiz());
             $payload['answers'][3]['answer'] = $answer;
             $this->postJson($this->start()['submit_url'], $payload)->assertOk()->assertJsonPath('result.correct_count', $correct);

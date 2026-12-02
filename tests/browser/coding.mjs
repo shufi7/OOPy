@@ -15,7 +15,11 @@ page.on('pageerror', error => errors.push(error.message));
 let acceptReset = false;
 page.on('dialog', dialog => dialog.type() === 'beforeunload' || acceptReset ? dialog.accept() : dialog.dismiss());
 const role = name => page.locator(`[data-live-code] [data-role="${name}"]`);
-const ready = () => role('run-code').waitFor({ state: 'visible' }).then(() => page.waitForFunction(() => !document.querySelector('[data-role="run-code"]').disabled, null, { timeout: 120000 }));
+const ready = () => role('run-code').waitFor({ state: 'visible' }).then(() => page.waitForFunction(
+    () => !document.querySelector('[data-role="run-code"]').disabled,
+    null,
+    { timeout: 120000 }
+));
 const edit = (slug, source) => page.evaluate(({ slug, source }) => {
     for (const [name, code] of Object.entries(typeof source === 'string' ? { 'main.py': source } : source)) {
         window.monaco.editor.getModel(window.monaco.Uri.parse(`file:///workspaces/${slug}/${name}`)).setValue(code);
@@ -31,7 +35,9 @@ try {
     assert.equal(await page.locator('.coding-card').count(), 2);
     assert.equal(await page.locator('.navbar .nav-link.active').textContent(), 'Coding');
     let guestPosts = 0;
-    page.on('request', request => { if (request.method() === 'POST' && request.url().includes('/submit')) guestPosts++; });
+    page.on('request', request => {
+        if (request.method() === 'POST' && request.url().includes('/submit')) guestPosts++;
+    });
     for (const [slug, solution] of Object.entries(codingSolutions)) {
         await page.goto(`${base}/coding/${slug}`, { waitUntil: 'domcontentloaded' });
         await ready();
@@ -54,7 +60,9 @@ try {
         await edit(slug, '   \n\t');
         await execute('run-code');
         assert.match(await role('code-output').textContent(), blankMessage);
-        await edit(slug, slug === 'latihan-1' ? 'class SensorAir:\n    pass' : Object.fromEntries(Object.keys(solution).map(name => [name, 'pass'])));
+        await edit(slug, slug === 'latihan-1'
+            ? 'class SensorAir:\n    pass'
+            : Object.fromEntries(Object.keys(solution).map(name => [name, 'pass'])));
         await execute('check-code');
         assert.ok(await role('check-list').locator('.is-failed').count() > 0);
         await edit(slug, project('print(1 / 0)'));
@@ -63,7 +71,9 @@ try {
         assert.deepEqual(await source(), project('print(1 / 0)'));
         await edit(slug, solution);
         await execute('run-code');
-        assert.match(await role('code-output').textContent(), slug === 'latihan-1' ? /Rawa Bangkau\nStatus air: Normal/ : /Rawa Bangkau - Hulu Sungai Selatan\nStatus air: Siaga/);
+        assert.match(await role('code-output').textContent(), slug === 'latihan-1'
+            ? /Rawa Bangkau\nStatus air: Normal/
+            : /Rawa Bangkau - Hulu Sungai Selatan\nStatus air: Siaga/);
         assert.equal(await role('check-results').isVisible(), false, 'Run does not grade');
         assert.deepEqual(await source(), solution, 'Run preserves learner source');
         if (slug === 'latihan-2') {
@@ -96,7 +106,10 @@ try {
                 'if tinggi_air_cm == 81.25:\n            super().__init__(nama, lokasi)\n        else:\n            self.nama = nama\n            self.lokasi = lokasi',
                 'self.nama = nama\n        self.lokasi = lokasi\n        super(Ekosistem, self).__init__()',
             ]) {
-                await edit(slug, { ...solution, 'rawa.py': solution['rawa.py'].replace('super().__init__(nama, lokasi)', replacement) });
+                await edit(slug, {
+                    ...solution,
+                    'rawa.py': solution['rawa.py'].replace('super().__init__(nama, lokasi)', replacement)
+                });
                 await execute('check-code');
                 assert.equal(await role('check-list').locator('.is-failed').count(), 1);
                 assert.match(await role('check-score').innerText(), /Skor lokal: 85/);
@@ -132,7 +145,10 @@ try {
         for (const width of [320, 390, 768, 1024, 1440]) {
             await page.setViewportSize({ width, height: 1000 });
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${slug}: overflow ${width}`);
-            if (process.env.OOPY_SCREENSHOT_DIR && [390, 1440].includes(width)) await page.screenshot({ path: `${process.env.OOPY_SCREENSHOT_DIR}/${slug}-${width}.png`, fullPage: true });
+            if (process.env.OOPY_SCREENSHOT_DIR && [390, 1440].includes(width)) await page.screenshot({
+                path: `${process.env.OOPY_SCREENSHOT_DIR}/${slug}-${width}.png`,
+                fullPage: true
+            });
         }
         console.log(`PASS ${slug}: empty Monaco, blank/whitespace guard, wrong/correct Submit, real Pyodide output/error, source preserved, Reset empties, responsive sizes`);
     }
@@ -159,7 +175,13 @@ try {
         for (const status of [401, 419, 422, 429, 500]) {
             await page.route('**/coding/latihan-1/submit', route => route.fulfill({ status, json: {} }));
             await execute('check-code');
-            assert.match(await role('check-summary').textContent(), { 401: /Masuk kembali/, 419: /Sesi keamanan/, 422: /Lengkapi main.py/, 429: /Terlalu banyak/, 500: /Server gagal/ }[status]);
+            assert.match(await role('check-summary').textContent(), {
+                401: /Masuk kembali/,
+                419: /Sesi keamanan/,
+                422: /Lengkapi main.py/,
+                429: /Terlalu banyak/,
+                500: /Server gagal/
+            }[status]);
             await page.unroute('**/coding/latihan-1/submit');
         }
         await page.route('**/coding/latihan-1/submit', route => route.abort());
@@ -169,13 +191,19 @@ try {
         // UI contract only: simulate a delayed server acknowledgement and ensure no early success.
         let acknowledge;
         let requests = 0;
-        const acknowledged = new Promise(resolve => { acknowledge = resolve; });
+        const acknowledged = new Promise(resolve => {
+            acknowledge = resolve;
+        });
         await page.route('**/coding/latihan-1/submit', async route => {
             requests++;
             await acknowledged;
-            await route.fulfill({ json: { status: 'passed', score: 100, completed: true,
+            await route.fulfill({ json: {
+                status: 'passed',
+                score: 100,
+                completed: true,
                 checks: [{ label: 'Pemeriksaan resmi', passed: true, feedback: '' }],
-                message: 'Latihan 1 berhasil diselesaikan dan progres telah tersimpan.' } });
+                message: 'Latihan 1 berhasil diselesaikan dan progres telah tersimpan.'
+            } });
         });
         await role('check-code').click();
         await page.waitForFunction(() => document.querySelector('[data-role="check-code"]').textContent.includes('Verifikasi server'));
@@ -202,7 +230,9 @@ try {
         assert.equal(await page.locator('[data-coding-completion]').textContent(), 'Belum Dikerjakan');
         console.log('PASS authenticated multi-file: all three latest sources reach Laravel; unavailable grader saves no completion');
         await page.route('**/coding/latihan-2/submit', route => route.fulfill({ json: {
-            status: 'failed', score: 85, completed: false,
+            status: 'failed',
+            score: 85,
+            completed: false,
             checks: [{ label: 'Constructor Rawa', passed: false, feedback: 'Gunakan initializer Ekosistem.' }],
             message: 'Percobaan ini belum lulus.',
         } }));

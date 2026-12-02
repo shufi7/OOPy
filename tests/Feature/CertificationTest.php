@@ -8,10 +8,10 @@ use App\Models\Exercise;
 use App\Models\FinalExamAttempt;
 use App\Models\User;
 use App\Services\Admin\UserDeletionService;
-use App\Services\CertificateEligibilityService;
-use App\Services\CertificateIssuanceService;
-use App\Services\CertificatePdfService;
-use App\Services\CodingProgressService;
+use App\Services\Certification\CertificateEligibilityService;
+use App\Services\Certification\CertificateIssuanceService;
+use App\Services\Certification\CertificatePdfService;
+use App\Services\Coding\CodingProgressService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Database\QueryException;
@@ -31,8 +31,12 @@ class CertificationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['midtrans.is_production' => false, 'midtrans.server_key' => 'SB-Mid-server-fixture-only',
-            'midtrans.client_key' => 'SB-Mid-client-fixture-only', 'midtrans.merchant_id' => null]);
+        config([
+            'midtrans.is_production' => false,
+            'midtrans.server_key' => 'SB-Mid-server-fixture-only',
+            'midtrans.client_key' => 'SB-Mid-client-fixture-only',
+            'midtrans.merchant_id' => null
+        ]);
         Http::preventStrayRequests();
     }
 
@@ -65,7 +69,12 @@ class CertificationTest extends TestCase
     public function test_guest_gets_information_without_fabricated_progress_and_private_routes_require_login(): void
     {
         $this->get('/sertifikasi')->assertOk()->assertSee('Masuk untuk Ambil Sertifikat')->assertDontSee('Belum ada nilai');
-        foreach (['/sertifikasi/checkout', '/sertifikat-saya', '/sertifikat-saya/unknown', '/sertifikat-saya/unknown/pdf'] as $url) {
+        foreach ([
+            '/sertifikasi/checkout',
+            '/sertifikat-saya',
+            '/sertifikat-saya/unknown',
+            '/sertifikat-saya/unknown/pdf'
+        ] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
         $this->post('/sertifikasi/checkout', $this->confirmation())->assertRedirect('/login');
@@ -99,8 +108,19 @@ class CertificationTest extends TestCase
 
     public static function missingRequirements(): array
     {
-        return [['material'], ['quiz_failed'], ['quiz_in_progress'], ['quiz_expired'], ['quiz_missing'],
-            ['coding_1'], ['coding_2'], ['legacy_coding'], ['final_missing'], ['final_pending'], ['final_in_progress']];
+        return [
+            ['material'],
+            ['quiz_failed'],
+            ['quiz_in_progress'],
+            ['quiz_expired'],
+            ['quiz_missing'],
+            ['coding_1'],
+            ['coding_2'],
+            ['legacy_coding'],
+            ['final_missing'],
+            ['final_pending'],
+            ['final_in_progress']
+        ];
     }
 
     #[DataProvider('missingRequirements')]
@@ -122,8 +142,19 @@ class CertificationTest extends TestCase
             $submission = $user->exerciseSubmissions()->where('exercise_id', Exercise::where('exercise_key', $key)->sole()->id)->sole();
             $submission->update(['status' => 'failed', 'score' => 0]);
             if ($missing === 'legacy_coding') {
-                $legacy = Exercise::create(['material_id' => Exercise::firstOrFail()->material_id, 'exercise_key' => 'coding-latihan-2', 'title' => 'Versi lama', 'instruction' => 'Fixture', 'starter_code' => 'pass']);
-                $user->exerciseSubmissions()->create(['exercise_id' => $legacy->id, 'code' => 'legacy', 'status' => 'passed', 'score' => 100]);
+                $legacy = Exercise::create([
+                    'material_id' => Exercise::firstOrFail()->material_id,
+                    'exercise_key' => 'coding-latihan-2',
+                    'title' => 'Versi lama',
+                    'instruction' => 'Fixture',
+                    'starter_code' => 'pass'
+                ]);
+                $user->exerciseSubmissions()->create([
+                    'exercise_id' => $legacy->id,
+                    'code' => 'legacy',
+                    'status' => 'passed',
+                    'score' => 100
+                ]);
             }
         } else {
             $final = FinalExamAttempt::where('user_id', $user->id)->sole();
@@ -178,10 +209,20 @@ class CertificationTest extends TestCase
         $completed = $this->eligibility($user)['completed_at'];
         $this->travel(2)->days();
         foreach ($user->exerciseSubmissions()->get() as $submission) {
-            $user->exerciseSubmissions()->create(['exercise_id' => $submission->exercise_id, 'code' => 'retry', 'status' => 'failed', 'score' => 0]);
+            $user->exerciseSubmissions()->create([
+                'exercise_id' => $submission->exercise_id,
+                'code' => 'retry',
+                'status' => 'failed',
+                'score' => 0
+            ]);
         }
         $quiz = $user->quizAttempts()->firstOrFail();
-        $user->quizAttempts()->create(['quiz_id' => $quiz->quiz_id, 'status' => 'completed', 'score' => 0, 'completed_at' => now()]);
+        $user->quizAttempts()->create([
+            'quiz_id' => $quiz->quiz_id,
+            'status' => 'completed',
+            'score' => 0,
+            'completed_at' => now()
+        ]);
         $this->assertTrue($this->eligibility($user)['eligible']);
         $this->assertTrue($completed->equalTo($this->eligibility($user)['completed_at']));
     }
@@ -202,7 +243,13 @@ class CertificationTest extends TestCase
         $this->assertDatabaseCount('certificates', 1);
         $this->assertDatabaseCount('certificate_orders', 1);
         $this->assertSame($attributes, $certificate->fresh()->getAttributes());
-        $this->assertDatabaseHas('certificate_orders', ['amount' => 24999, 'mode' => 'simulation', 'status' => 'simulation_completed', 'currency' => 'IDR', 'payment_method' => 'e_wallet']);
+        $this->assertDatabaseHas('certificate_orders', [
+            'amount' => 24999,
+            'mode' => 'simulation',
+            'status' => 'simulation_completed',
+            'currency' => 'IDR',
+            'payment_method' => 'e_wallet'
+        ]);
         $this->get('/sertifikasi/checkout')->assertRedirect('/sertifikasi#sertifikat');
         $this->get('/sertifikat-saya')->assertRedirect('/sertifikasi#sertifikat');
         $this->get('/sertifikasi')->assertSee('Unduh sertifikat simulasi lama')->assertSee($certificate->certificate_number)
@@ -222,9 +269,14 @@ class CertificationTest extends TestCase
     {
         $user = $this->student();
         $order = CertificateOrder::create([
-            'user_id' => $user->id, 'program_key' => CertificateIssuanceService::PROGRAM,
-            'order_number' => 'SIM-PENDING-FIXTURE', 'amount' => 24999, 'currency' => 'IDR',
-            'payment_method' => 'e_wallet', 'mode' => 'simulation', 'status' => 'pending',
+            'user_id' => $user->id,
+            'program_key' => CertificateIssuanceService::PROGRAM,
+            'order_number' => 'SIM-PENDING-FIXTURE',
+            'amount' => 24999,
+            'currency' => 'IDR',
+            'payment_method' => 'e_wallet',
+            'mode' => 'simulation',
+            'status' => 'pending',
         ]);
         $this->actingAs($user)->get('/sertifikasi')->assertViewHas('certificate', null)->assertSee('Bayar dengan QRIS');
         $this->post('/sertifikasi', $this->confirmation())->assertStatus(410);
@@ -248,8 +300,16 @@ class CertificationTest extends TestCase
 
     public static function hostileFields(): array
     {
-        return [['amount', 1], ['user_id', 999], ['status', 'paid'], ['payment_status', 'paid'],
-            ['mode', 'live'], ['program_key', 'other'], ['payment_method', 'unknown'], ['sandbox_confirmed', '0']];
+        return [
+            ['amount', 1],
+            ['user_id', 999],
+            ['status', 'paid'],
+            ['payment_status', 'paid'],
+            ['mode', 'live'],
+            ['program_key', 'other'],
+            ['payment_method', 'unknown'],
+            ['sandbox_confirmed', '0']
+        ];
     }
 
     #[DataProvider('hostileFields')]
@@ -318,7 +378,11 @@ class CertificationTest extends TestCase
             $this->assertEqualsWithDelta(595.28, (float) $dimensions[3], .02);
             $this->assertGreaterThan(15000, strlen($pdf));
         }
-        $html = view('certification.pdf', ['certificate' => $certificate, 'qr' => app(CertificatePdfService::class)->qrDataUri($certificate), 'logo' => ''])->render();
+        $html = view('certification.pdf', [
+            'certificate' => $certificate,
+            'qr' => app(CertificatePdfService::class)->qrDataUri($certificate),
+            'logo' => ''
+        ])->render();
         $this->assertStringContainsString($user->name, $html);
         $this->assertStringContainsString($certificate->certificate_number, $html);
         $this->assertStringContainsString('Sertifikat demo penyelesaian pembelajaran OOPy', $html);

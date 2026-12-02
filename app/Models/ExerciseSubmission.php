@@ -15,7 +15,12 @@ class ExerciseSubmission extends LearningModel
 
     protected function casts(): array
     {
-        return ['exercise_id' => 'integer', 'user_id' => 'integer', 'score' => 'decimal:2', 'submitted_at' => 'datetime'];
+        return [
+            'exercise_id' => 'integer',
+            'user_id' => 'integer',
+            'score' => 'decimal:2',
+            'submitted_at' => 'datetime'
+        ];
     }
 
     protected function prepareForValidation(): void

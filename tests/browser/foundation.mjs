@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { chapters } from './chapters.mjs';
+import { chapters } from './chapter-fixtures.mjs';
 import { registerAccount, answerQuiz } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8017';
@@ -14,7 +14,9 @@ const results = interactionsOnly && directory
     ? JSON.parse(await readFile(join(directory, 'foundation-results.json'), 'utf8'))
     : { widths, layouts: [], colors: [], interactions: [], errors: [] };
 if (interactionsOnly) {
-    results.colors = []; results.interactions = []; results.errors = [];
+    results.colors = [];
+    results.interactions = [];
+    results.errors = [];
     results.layouts = results.layouts.filter(layout => layout.state === 'initial');
     delete results.failure;
 }
@@ -67,7 +69,12 @@ const checkColor = async (locator, name, minimum = 4.5, foreground = 'color') =>
             for (let node = element.parentElement; background === 'rgba(0, 0, 0, 0)' && node; node = node.parentElement) {
                 background = getComputedStyle(node).backgroundColor;
             }
-            return { foreground: style[foreground], background, opacity: style.opacity, connected: element.isConnected };
+            return {
+                foreground: style[foreground],
+                background,
+                opacity: style.opacity,
+                connected: element.isConnected
+            };
         }, foreground);
         if (pair.connected && pair.opacity !== '') break;
         await settle();
@@ -89,13 +96,23 @@ const layout = async (path, state = 'initial') => {
             const controls = [...document.querySelectorAll('.btn-brand,.navbar-toggler,.oopy-button,.oopy-file-tab,.oopy-file-button,.oopy-icon-button,.oopy-terminal-retry,[data-password-toggle],.exam-button,.exam-number,.exam-number-panel>summary,.material-toc a')]
                 .filter(visible).map(element => {
                     const rect = element.getBoundingClientRect();
-                    return { label: element.getAttribute('aria-label') || element.textContent.trim(), width: rect.width, height: rect.height };
+                    return {
+                        label: element.getAttribute('aria-label') || element.textContent.trim(),
+                        width: rect.width,
+                        height: rect.height
+                    };
                 });
             const editors = [...document.querySelectorAll('.oopy-editor-panel')].map(panel => {
                 const outer = panel.getBoundingClientRect();
                 const editor = panel.querySelector('.monaco-editor').getBoundingClientRect();
                 const statusbar = panel.nextElementSibling.getBoundingClientRect();
-                return { panel: outer.height, editor: editor.height, editorWidth: editor.width, panelWidth: outer.width, overlap: editor.bottom > statusbar.top + 1 };
+                return {
+                    panel: outer.height,
+                    editor: editor.height,
+                    editorWidth: editor.width,
+                    panelWidth: outer.width,
+                    overlap: editor.bottom > statusbar.top + 1
+                };
             });
             return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, controls, editors };
         });
@@ -132,7 +149,10 @@ const checkStates = async (locator, name, disabled = true) => {
     const focus = await locator.evaluate(element => {
         let node = element.parentElement;
         while (node && getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)') node = node.parentElement;
-        return { foreground: getComputedStyle(element).outlineColor, background: node ? getComputedStyle(node).backgroundColor : 'rgb(255, 255, 255)' };
+        return {
+            foreground: getComputedStyle(element).outlineColor,
+            background: node ? getComputedStyle(node).backgroundColor : 'rgb(255, 255, 255)'
+        };
     });
     const focusRatio = contrast(focus.foreground, focus.background);
     results.colors.push({ name: `${name} focus indicator`, ...focus, ratio: focusRatio, minimum: 3 });
@@ -146,7 +166,20 @@ const checkStates = async (locator, name, disabled = true) => {
 };
 
 try {
-    for (const path of interactionsOnly ? [] : ['/', '/materi', ...chapters.map(chapter => `/materi/${chapter.slug}`), '/coding', '/coding/latihan-1', '/coding/latihan-2', '/editor', '/login', '/register', '/materi/evaluasi-akhir', '/materi/evaluasi-akhir/ujian', '/materi/evaluasi-akhir/hasil']) {
+    for (const path of interactionsOnly ? [] : [
+        '/',
+        '/materi',
+        ...chapters.map(chapter => `/materi/${chapter.slug}`),
+        '/coding',
+        '/coding/latihan-1',
+        '/coding/latihan-2',
+        '/editor',
+        '/login',
+        '/register',
+        '/materi/evaluasi-akhir',
+        '/materi/evaluasi-akhir/ujian',
+        '/materi/evaluasi-akhir/hasil'
+    ]) {
         await visit(path);
         await layout(path);
     }
@@ -169,12 +202,18 @@ try {
     await page.waitForFunction(() => !document.querySelector('[data-role="run-code"]').disabled, null, { timeout: 30000 });
     const root = page.locator('[data-live-code]');
     const panel = root.locator('.oopy-editor-panel');
-    await panel.evaluate(element => { element.style.width = '85%'; element.style.height = '487px'; });
+    await panel.evaluate(element => {
+        element.style.width = '85%';
+        element.style.height = '487px';
+    });
     await page.waitForFunction(() => {
         const panel = document.querySelector('.oopy-editor-panel'), editor = panel.querySelector('.monaco-editor');
         return Math.abs(editor.clientWidth - panel.clientWidth) <= 1 && Math.abs(editor.clientHeight - panel.clientHeight) <= 1;
     });
-    await panel.evaluate(element => { element.style.removeProperty('width'); element.style.removeProperty('height'); });
+    await panel.evaluate(element => {
+        element.style.removeProperty('width');
+        element.style.removeProperty('height');
+    });
     results.interactions.push('Monaco automaticLayout follows container width and height changes');
     await checkColor(root.locator('.oopy-file-button.is-active'), 'active file explorer');
     for (const [role, label] of [['run-code', 'Run'], ['reset-code', 'Reset'], ['check-code', 'Submit']]) {

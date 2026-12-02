@@ -41,7 +41,15 @@ class MaterialRequest extends FormRequest
             'sections.*.media.*.source_url' => ['nullable', 'string', 'max:2000', 'regex:/^https:\/\//i'],
             'sections.*.media.*.license_label' => ['nullable', 'string', 'max:200'],
             'sections.*.media.*.license_url' => ['nullable', 'string', 'max:2000', 'regex:/^https:\/\//i'],
-            'sections.*.media.*.upload' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
+            'sections.*.media.*.upload' => [
+                'nullable',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'max:5120',
+                'dimensions:max_width=6000,max_height=6000'
+            ],
             'sections.*.learning_check' => ['sometimes', 'array:enabled,kind,prompt,code,options,visualization'],
             'sections.*.learning_check.enabled' => ['sometimes', 'boolean'],
             'sections.*.learning_check.kind' => ['nullable', 'string', 'max:120'],

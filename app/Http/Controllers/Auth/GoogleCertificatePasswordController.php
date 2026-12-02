@@ -55,11 +55,18 @@ class GoogleCertificatePasswordController extends Controller
         }
 
         $data = $request->validateWithBag('certificatePassword', [
-            'password' => ['bail', 'required', 'string', 'confirmed', Password::min(8), function ($attribute, $value, $fail) {
-                if (strlen($value) > 72 || str_contains($value, "\0")) {
-                    $fail('Password harus dapat diproses dan panjangnya paling banyak 72 byte.');
+            'password' => [
+                'bail',
+                'required',
+                'string',
+                'confirmed',
+                Password::min(8),
+                function ($attribute, $value, $fail) {
+                    if (strlen($value) > 72 || str_contains($value, "\0")) {
+                        $fail('Password harus dapat diproses dan panjangnya paling banyak 72 byte.');
+                    }
                 }
-            }],
+            ],
         ]);
         $grant = $request->session()->pull(self::GRANT);
         $user = DB::transaction(function () use ($request, $grant, $data) {
@@ -91,7 +98,11 @@ class GoogleCertificatePasswordController extends Controller
 
     private function identity(User $user, int $minutes): array
     {
-        return ['user_id' => $user->id, 'google_id' => $user->google_id, 'expires_at' => now()->addMinutes($minutes)->timestamp];
+        return [
+            'user_id' => $user->id,
+            'google_id' => $user->google_id,
+            'expires_at' => now()->addMinutes($minutes)->timestamp
+        ];
     }
 
     private function matches(?User $user, array $identity): bool

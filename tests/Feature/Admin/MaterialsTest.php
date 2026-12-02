@@ -56,9 +56,13 @@ class MaterialsTest extends TestCase
             'summary' => implode("\n", $source['summary']),
             'reflection' => implode("\n", $source['reflection']),
             'sections' => array_map(fn ($section, $index) => [
-                'id' => $section['id'], 'order' => $index + 1, 'title' => $section['title'],
+                'id' => $section['id'],
+                'order' => $index + 1,
+                'title' => $section['title'],
                 'paragraphs' => implode("\n\n", $section['paragraphs'] ?? []),
-                'code' => $section['code'] ?? '', 'output' => $section['output'] ?? '', 'tip' => $section['tip'] ?? '',
+                'code' => $section['code'] ?? '',
+                'output' => $section['output'] ?? '',
+                'tip' => $section['tip'] ?? '',
             ], $source['sections'], array_keys($source['sections'])),
         ];
     }
@@ -70,7 +74,11 @@ class MaterialsTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/admin/materials')->assertForbidden();
         $this->get('/admin/materials/'.$this->material->id.'/sync')->assertForbidden();
         $this->put('/admin/materials/'.$this->material->id, $this->payload())->assertForbidden();
-        $this->post('/admin/materials/'.$this->material->id.'/sync', ['version' => 0, 'sync_fields' => ['global:description'], 'acknowledge_source' => '1'])->assertForbidden();
+        $this->post('/admin/materials/'.$this->material->id.'/sync', [
+            'version' => 0,
+            'sync_fields' => ['global:description'],
+            'acknowledge_source' => '1'
+        ])->assertForbidden();
         $this->post('/admin/materials/'.$this->material->id.'/preview', $this->payload())->assertForbidden();
         $this->post('/admin/materials/'.$this->material->id.'/publish', ['version' => 0])->assertForbidden();
         $this->assertDatabaseCount('material_contents', 0);
@@ -83,7 +91,14 @@ class MaterialsTest extends TestCase
         $payload = $this->payload();
         $payload['sections'][0]['paragraphs'] = '<script>alert("xss")</script>';
         $payload['sections'][0]['code'] = "    print('teks')\n";
-        $payload['sections'][] = ['id' => '', 'order' => 99, 'title' => 'Bagian tambahan', 'paragraphs' => 'Paragraf pertama'."\n\n".'Paragraf kedua', 'code' => "class Sensor:\n    pass", 'output' => 'Contoh output'];
+        $payload['sections'][] = [
+            'id' => '',
+            'order' => 99,
+            'title' => 'Bagian tambahan',
+            'paragraphs' => 'Paragraf pertama'."\n\n".'Paragraf kedua',
+            'code' => "class Sensor:\n    pass",
+            'output' => 'Contoh output'
+        ];
         $url = '/admin/materials/'.$this->material->id;
         $this->post($url.'/preview', $payload)->assertOk()->assertSee('Bagian tambahan')->assertDontSee('<script>alert("xss")</script>', false);
         $this->assertDatabaseCount('material_contents', 0);
@@ -160,12 +175,27 @@ class MaterialsTest extends TestCase
         $this->actingAs($this->admin());
         $payload = $this->payload();
         $payload['sections'][] = [
-            'id' => '', 'order' => 99, 'title' => 'Bagian aktivitas baru', 'paragraphs' => 'Penjelasan baru.', 'media_present' => 1,
+            'id' => '',
+            'order' => 99,
+            'title' => 'Bagian aktivitas baru',
+            'paragraphs' => 'Penjelasan baru.',
+            'media_present' => 1,
             'learning_check' => [
-                'enabled' => '1', 'kind' => 'Pahami konsep', 'prompt' => 'Apa fungsi class?', 'code' => '',
+                'enabled' => '1',
+                'kind' => 'Pahami konsep',
+                'prompt' => 'Apa fungsi class?',
+                'code' => '',
                 'options' => [
-                    ['label' => 'Membuat rancangan object', 'correct' => '1', 'feedback' => 'Class mendeskripsikan data dan perilaku.'],
-                    ['label' => 'Menyimpan semua nilai global', 'correct' => '0', 'feedback' => 'Nilai tiap instance dapat berbeda.'],
+                    [
+                        'label' => 'Membuat rancangan object',
+                        'correct' => '1',
+                        'feedback' => 'Class mendeskripsikan data dan perilaku.'
+                    ],
+                    [
+                        'label' => 'Menyimpan semua nilai global',
+                        'correct' => '0',
+                        'feedback' => 'Nilai tiap instance dapat berbeda.'
+                    ],
                 ],
                 'visualization' => ['enabled' => '0', 'caption' => '', 'layout' => 'compare', 'items' => []],
             ],
@@ -188,9 +218,13 @@ class MaterialsTest extends TestCase
         $disable = $this->payload();
         $disable['version'] = 2;
         $disable['sections'] = array_map(fn ($section, $index) => [
-            'id' => $section['id'], 'order' => $index + 1, 'title' => $section['title'],
-            'paragraphs' => implode("\n\n", $section['paragraphs'] ?? []), 'code' => $section['code'] ?? '',
-            'output' => $section['output'] ?? '', 'tip' => $section['tip'] ?? '',
+            'id' => $section['id'],
+            'order' => $index + 1,
+            'title' => $section['title'],
+            'paragraphs' => implode("\n\n", $section['paragraphs'] ?? []),
+            'code' => $section['code'] ?? '',
+            'output' => $section['output'] ?? '',
+            'tip' => $section['tip'] ?? '',
         ], $current['sections'], array_keys($current['sections']));
         $disable['sections'][1]['learning_check'] = ['enabled' => '0'];
         $this->put($url, $disable)->assertRedirect();
@@ -205,8 +239,10 @@ class MaterialsTest extends TestCase
         $payload = $this->payload();
         $payload['sections'][0]['media_present'] = 1;
         $payload['sections'][0]['media'] = [[
-            'type' => 'diagram', 'src' => 'images/materi/diagram/bab1-prosedural-vs-oop.svg',
-            'alt' => 'Diagram pengelompokan data dan perilaku.', 'caption' => 'Data serta perilaku ditempatkan bersama di dalam object.',
+            'type' => 'diagram',
+            'src' => 'images/materi/diagram/bab1-prosedural-vs-oop.svg',
+            'alt' => 'Diagram pengelompokan data dan perilaku.',
+            'caption' => 'Data serta perilaku ditempatkan bersama di dalam object.',
         ]];
         $url = '/admin/materials/'.$this->material->id;
         $this->put($url, $payload)->assertRedirect();
@@ -231,7 +267,11 @@ class MaterialsTest extends TestCase
         $payload = $this->payload();
         $payload['sections'][0]['media_present'] = 1;
         $payload['sections'][0]['media'] = [[
-            'type' => 'diagram', 'src' => '', 'upload' => $upload, 'alt' => 'Diagram baru.', 'caption' => 'Diagram yang diunggah untuk penjelasan materi.',
+            'type' => 'diagram',
+            'src' => '',
+            'upload' => $upload,
+            'alt' => 'Diagram baru.',
+            'caption' => 'Diagram yang diunggah untuk penjelasan materi.',
         ]];
         $this->put('/admin/materials/'.$this->material->id, $payload)->assertRedirect();
         $path = public_path(MaterialContent::sole()->draft['sections'][0]['media'][0]['src']);
@@ -253,9 +293,11 @@ class MaterialsTest extends TestCase
         $payload['sections'] = array_slice($payload['sections'], 0, 1);
         $payload['sections'][0]['media_present'] = 1;
         $payload['sections'][0]['media'] = [[
-            'type' => 'diagram', 'src' => '',
+            'type' => 'diagram',
+            'src' => '',
             'upload' => UploadedFile::fake()->createWithContent('rollback.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/z2cAAAAASUVORK5CYII=')),
-            'alt' => 'Diagram sementara.', 'caption' => 'Upload ini harus dibersihkan setelah draf ditolak.',
+            'alt' => 'Diagram sementara.',
+            'caption' => 'Upload ini harus dibersihkan setelah draf ditolak.',
         ]];
 
         $this->put('/admin/materials/'.$this->material->id, $payload)->assertSessionHasErrors('sections');
@@ -274,17 +316,31 @@ class MaterialsTest extends TestCase
         $draft = $source;
         $draft['description'] = 'Perubahan yang ditulis admin';
         MaterialContent::create([
-            'material_id' => $this->material->id, 'draft_title' => $this->material->title, 'draft' => $draft,
-            'published_title' => $this->material->title, 'published' => $published, 'published_at' => now(),
-            'draft_source_hash' => str_repeat('a', 64), 'published_source_hash' => str_repeat('a', 64), 'lock_version' => 4,
+            'material_id' => $this->material->id,
+            'draft_title' => $this->material->title,
+            'draft' => $draft,
+            'published_title' => $this->material->title,
+            'published' => $published,
+            'published_at' => now(),
+            'draft_source_hash' => str_repeat('a', 64),
+            'published_source_hash' => str_repeat('a', 64),
+            'lock_version' => 4,
         ]);
         $admin = $this->admin();
         $this->actingAs($admin)->get('/admin/materials/'.$this->material->id.'/edit')->assertOk()->assertSee('Perubahan file sumber terdeteksi');
         $this->get('/admin/materials/'.$this->material->id.'/sync')->assertOk()->assertSee('Perubahan yang ditulis admin')->assertSee('Snapshot terbit lama');
-        $this->post('/admin/materials/'.$this->material->id.'/sync', ['version' => 3, 'sync_fields' => ['global:description'], 'acknowledge_source' => '1'])->assertSessionHasErrors('version');
+        $this->post('/admin/materials/'.$this->material->id.'/sync', [
+            'version' => 3,
+            'sync_fields' => ['global:description'],
+            'acknowledge_source' => '1'
+        ])->assertSessionHasErrors('version');
         $this->assertSame('Perubahan yang ditulis admin', MaterialContent::sole()->fresh()->draft['description']);
 
-        $this->post('/admin/materials/'.$this->material->id.'/sync', ['version' => 4, 'sync_fields' => ['global:description'], 'acknowledge_source' => '1'])->assertRedirect();
+        $this->post('/admin/materials/'.$this->material->id.'/sync', [
+            'version' => 4,
+            'sync_fields' => ['global:description'],
+            'acknowledge_source' => '1'
+        ])->assertRedirect();
         $record = MaterialContent::sole()->fresh();
         $this->assertSame($source['description'], $record->draft['description']);
         $this->assertSame('Snapshot terbit lama', $record->published['description']);
@@ -294,9 +350,13 @@ class MaterialsTest extends TestCase
     public function test_legacy_hashes_are_not_assigned_by_an_ordinary_draft_save(): void
     {
         MaterialContent::create([
-            'material_id' => $this->material->id, 'draft_title' => $this->material->title,
-            'draft' => app(MaterialContentService::class)->source($this->material->slug), 'published_at' => now(),
-            'published_title' => $this->material->title, 'published' => app(MaterialContentService::class)->source($this->material->slug), 'lock_version' => 0,
+            'material_id' => $this->material->id,
+            'draft_title' => $this->material->title,
+            'draft' => app(MaterialContentService::class)->source($this->material->slug),
+            'published_at' => now(),
+            'published_title' => $this->material->title,
+            'published' => app(MaterialContentService::class)->source($this->material->slug),
+            'lock_version' => 0,
         ]);
         $this->actingAs($this->admin())->get('/admin/materials')->assertSee('Belum terverifikasi / perlu ditinjau');
         $payload = $this->payload();
@@ -313,8 +373,13 @@ class MaterialsTest extends TestCase
         $snapshot['description'] = 'Snapshot terbit tetap';
         $snapshot['sections'] = array_slice($snapshot['sections'], 0, 1);
         MaterialContent::create([
-            'material_id' => $this->material->id, 'draft_title' => 'Draf', 'draft' => $source,
-            'published_title' => 'Terbit', 'published' => $snapshot, 'published_at' => now(), 'lock_version' => 2,
+            'material_id' => $this->material->id,
+            'draft_title' => 'Draf',
+            'draft' => $source,
+            'published_title' => 'Terbit',
+            'published' => $snapshot,
+            'published_at' => now(),
+            'lock_version' => 2,
         ]);
         $changedFileInput = $source;
         $changedFileInput['new_source_field'] = 'Tidak boleh digabung ke snapshot';
@@ -331,8 +396,11 @@ class MaterialsTest extends TestCase
         $draft = $source;
         $draft['description'] = 'Draf admin dipertahankan.';
         MaterialContent::create([
-            'material_id' => $this->material->id, 'draft_title' => 'Judul admin', 'draft' => $draft,
-            'draft_source_hash' => str_repeat('b', 64), 'lock_version' => 1,
+            'material_id' => $this->material->id,
+            'draft_title' => 'Judul admin',
+            'draft' => $draft,
+            'draft_source_hash' => str_repeat('b', 64),
+            'lock_version' => 1,
         ]);
         $this->actingAs($this->admin());
         $this->post('/admin/materials/'.$this->material->id.'/sync', ['version' => 1, 'acknowledge_source' => '1'])->assertRedirect();
@@ -347,7 +415,10 @@ class MaterialsTest extends TestCase
         $this->actingAs($this->admin());
         $payload = $this->payload();
         $payload['sections'][1]['learning_check'] = [
-            'enabled' => '1', 'kind' => 'Pahami', 'prompt' => 'Pilih jawaban.', 'code' => '',
+            'enabled' => '1',
+            'kind' => 'Pahami',
+            'prompt' => 'Pilih jawaban.',
+            'code' => '',
             'options' => [
                 ['label' => 'A', 'correct' => '1', 'feedback' => 'Feedback A'],
                 ['label' => 'B', 'correct' => '1', 'feedback' => 'Feedback B'],

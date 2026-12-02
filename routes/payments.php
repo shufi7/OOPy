@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\MidtransPaymentController;
+use App\Http\Controllers\Certification\MidtransPaymentController;
 use App\Http\Middleware\CertificateNoStore;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Session\Middleware\StartSession;

@@ -28,7 +28,10 @@ const page = await context.newPage();
 page.on('pageerror', error => results.errors.push(error.message));
 const nav = page.locator('.site-navbar');
 const menu = page.getByRole('button', { name: 'Buka menu navigasi', exact: true });
-const record = text => { results.interactions.push(text); console.log(`PASS ${text}`); };
+const record = text => {
+    results.interactions.push(text);
+    console.log(`PASS ${text}`);
+};
 const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 const visit = async path => {
     assert.equal((await page.goto(base + path, { waitUntil: 'load' })).status(), 200, path);
@@ -54,7 +57,13 @@ const contrast = async (control, state) => {
         const style = getComputedStyle(el);
         let background = style.backgroundColor;
         for (let parent = el.parentElement; background === 'rgba(0, 0, 0, 0)' && parent; parent = parent.parentElement) background = getComputedStyle(parent).backgroundColor;
-        return { color: style.color, background, outline: style.outlineColor, outlineWidth: style.outlineWidth, focus: el.matches(':focus-visible') };
+        return {
+            color: style.color,
+            background,
+            outline: style.outlineColor,
+            outlineWidth: style.outlineWidth,
+            focus: el.matches(':focus-visible')
+        };
     });
     const value = ratio(pair.color, pair.background);
     assert.ok(value >= 4.5, JSON.stringify({ state, pair, value }));
@@ -69,12 +78,20 @@ const transformY = control => control.evaluate(el => {
 const layout = async (state, width) => {
     await settle();
     const data = await nav.evaluate(el => ({
-        width: innerWidth, scroll: document.documentElement.scrollWidth,
-        left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right,
+        width: innerWidth,
+        scroll: document.documentElement.scrollWidth,
+        left: el.getBoundingClientRect().left,
+        right: el.getBoundingClientRect().right,
         controls: [...el.querySelectorAll('.navbar-brand,.navbar-toggler,.nav-link,.btn-brand')]
             .filter(item => item.checkVisibility()).map(item => {
                 const r = item.getBoundingClientRect();
-                return { name: item.textContent.trim(), left: r.left, right: r.right, width: r.width, height: r.height };
+                return {
+                    name: item.textContent.trim(),
+                    left: r.left,
+                    right: r.right,
+                    width: r.width,
+                    height: r.height
+                };
             }),
     }));
     assert.ok(data.scroll <= width + 1 && data.left >= 0 && data.right <= width, `${state}: ${JSON.stringify(data)}`);
@@ -91,7 +108,10 @@ const screenshot = async name => {
     let bottom = await nav.evaluate(el => el.getBoundingClientRect().bottom);
     const dropdown = page.locator('.oopy-account-menu.show');
     if (await dropdown.isVisible()) bottom = Math.max(bottom, await dropdown.evaluate(el => el.getBoundingClientRect().bottom));
-    await page.screenshot({ path: join(directory, `${name}.png`), clip: { x: 0, y: 0, width, height: Math.ceil(bottom + 16) } });
+    await page.screenshot({
+        path: join(directory, `${name}.png`),
+        clip: { x: 0, y: 0, width, height: Math.ceil(bottom + 16) }
+    });
 };
 
 try {
@@ -188,7 +208,12 @@ try {
         const dropdown = page.locator('.oopy-account-menu.show');
         await dropdown.waitFor();
         assert.equal(await dropdown.locator('.dropdown-item-text.fw-bold').innerText(), longName);
-        const bounds = await dropdown.evaluate(el => ({ left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right, scroll: el.scrollWidth, width: el.clientWidth }));
+        const bounds = await dropdown.evaluate(el => ({
+            left: el.getBoundingClientRect().left,
+            right: el.getBoundingClientRect().right,
+            scroll: el.scrollWidth,
+            width: el.clientWidth
+        }));
         assert.ok(bounds.left >= 0 && bounds.right <= width + 1 && bounds.scroll <= bounds.width + 1, JSON.stringify(bounds));
         assert.equal(await dropdown.getByRole('link', { name: 'Panel Admin', exact: true }).count(), 0);
         await page.keyboard.press('ArrowDown');

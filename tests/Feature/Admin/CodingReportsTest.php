@@ -8,7 +8,7 @@ use App\Models\FinalExamAttempt;
 use App\Models\Quiz;
 use App\Models\User;
 use App\Services\Admin\LearningReportService;
-use App\Services\CodingProgressService;
+use App\Services\Coding\CodingProgressService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,8 +36,11 @@ class CodingReportsTest extends TestCase
     {
         return $user->exerciseSubmissions()->create([
             'exercise_id' => Exercise::where('exercise_key', CodingProgressService::EXERCISES[$exercise]['key'])->sole()->id,
-            'code' => 'private-coding-source', 'output' => 'private-coding-output',
-            'status' => $status, 'score' => $score, 'submitted_at' => $time,
+            'code' => 'private-coding-source',
+            'output' => 'private-coding-output',
+            'status' => $status,
+            'score' => $score,
+            'submitted_at' => $time,
         ]);
     }
 
@@ -45,7 +48,10 @@ class CodingReportsTest extends TestCase
     {
         $user->quizAttempts()->create([
             'quiz_id' => Quiz::where('type', 'chapter_quiz')->orderBy('id')->firstOrFail()->id,
-            'score' => $score, 'status' => 'completed', 'started_at' => now()->subMinutes(10), 'completed_at' => now(),
+            'score' => $score,
+            'status' => 'completed',
+            'started_at' => now()->subMinutes(10),
+            'completed_at' => now(),
         ]);
     }
 
@@ -70,7 +76,12 @@ class CodingReportsTest extends TestCase
     {
         $user = User::factory()->create();
         $this->submit($user, 1, 'passed', 90);
-        foreach (['/admin', '/admin/users/'.$user->id, '/admin/scores?coding_status=completed', '/admin/scores/export?coding_status=completed'] as $uri) {
+        foreach ([
+            '/admin',
+            '/admin/users/'.$user->id,
+            '/admin/scores?coding_status=completed',
+            '/admin/scores/export?coding_status=completed'
+        ] as $uri) {
             $this->get($uri)->assertRedirect('/login');
         }
         foreach (['/admin', '/admin/users/'.$user->id, '/admin/scores', '/admin/scores/export'] as $uri) {
@@ -87,11 +98,31 @@ class CodingReportsTest extends TestCase
     {
         return [
             'empty' => [[], 0, ['not_started', 'not_started'], [null, null]],
-            'failed high score and zero' => [[[1, 'failed', 100], [2, 'failed', 0]], 0, ['in_progress', 'in_progress'], [100.0, 0.0]],
-            'one passed then failed' => [[[1, 'passed', 90], [1, 'failed', 70]], 50, ['completed', 'not_started'], [90.0, null]],
+            'failed high score and zero' => [
+                [[1, 'failed', 100], [2, 'failed', 0]],
+                0,
+                ['in_progress', 'in_progress'],
+                [100.0, 0.0]
+            ],
+            'one passed then failed' => [
+                [[1, 'passed', 90], [1, 'failed', 70]],
+                50,
+                ['completed', 'not_started'],
+                [90.0, null]
+            ],
             'two passed first' => [[[2, 'passed', 90]], 50, ['not_started', 'completed'], [null, 90.0]],
-            'both passed then error' => [[[1, 'passed', 90], [2, 'passed', 100], [2, 'error', 0]], 100, ['completed', 'completed'], [90.0, 100.0]],
-            'null and ungraded score' => [[[1, 'failed', null], [2, 'submitted', 100]], 0, ['in_progress', 'in_progress'], [null, null]],
+            'both passed then error' => [
+                [[1, 'passed', 90], [2, 'passed', 100], [2, 'error', 0]],
+                100,
+                ['completed', 'completed'],
+                [90.0, 100.0]
+            ],
+            'null and ungraded score' => [
+                [[1, 'failed', null], [2, 'submitted', 100]],
+                0,
+                ['in_progress', 'in_progress'],
+                [null, null]
+            ],
         ];
     }
 
@@ -138,11 +169,20 @@ class CodingReportsTest extends TestCase
         $this->submit($this->admin, 2, 'passed', 100, '2026-11-05 00:10:00');
         $live->exerciseSubmissions()->create([
             'exercise_id' => Exercise::whereNotIn('exercise_key', ['coding-latihan-1', 'coding-latihan-2-multifile-v1'])->firstOrFail()->id,
-            'code' => 'private-live-source', 'status' => 'passed', 'score' => 100, 'submitted_at' => '2026-11-05 00:11:00',
+            'code' => 'private-live-source',
+            'status' => 'passed',
+            'score' => 100,
+            'submitted_at' => '2026-11-05 00:11:00',
         ]);
         $response = $this->actingAs($this->admin)->get('/admin')->assertOk();
         $stats = $response->viewData('stats');
-        $this->assertSame(['attempted_users' => 4, 'exercise_1_completed' => 2, 'exercise_2_completed' => 2, 'both_completed' => 1, 'none_passed' => 1], $stats['coding']);
+        $this->assertSame([
+            'attempted_users' => 4,
+            'exercise_1_completed' => 2,
+            'exercise_2_completed' => 2,
+            'both_completed' => 1,
+            'none_passed' => 1
+        ], $stats['coding']);
         $response->assertSee(route('admin.users.show', $failed));
         $this->assertCount(10, $stats['recent_coding']);
         $this->assertSame(array_slice(array_reverse($ids), 0, 10), $stats['recent_coding']->pluck('id')->all());
@@ -166,9 +206,16 @@ class CodingReportsTest extends TestCase
         }
         for ($index = 0; $index < 11; $index++) {
             FinalExamAttempt::create([
-                'user_id' => $student->id, 'quiz_id' => Quiz::where('type', 'final_exam')->sole()->id,
-                'snapshot' => [], 'answers' => [], 'status' => 'pending_review', 'duration_seconds' => 3600,
-                'passing_score' => 70, 'started_at' => now()->subHour(), 'deadline_at' => now(), 'submitted_at' => now(),
+                'user_id' => $student->id,
+                'quiz_id' => Quiz::where('type', 'final_exam')->sole()->id,
+                'snapshot' => [],
+                'answers' => [],
+                'status' => 'pending_review',
+                'duration_seconds' => 3600,
+                'passing_score' => 70,
+                'started_at' => now()->subHour(),
+                'deadline_at' => now(),
+                'submitted_at' => now(),
             ]);
         }
         $response = $this->actingAs($this->admin)->get('/admin/users/'.$student->id.'?coding_page=2&history_page=2&final_page=2')->assertOk();
@@ -258,8 +305,14 @@ class CodingReportsTest extends TestCase
         $this->quiz($quizOnly, 80);
         $codingOnly = User::factory()->create(['name' => 'Filter Coding Only']);
         $this->submit($codingOnly, 1, 'passed', 90);
-        $filters = ['q' => 'Filter', 'chapter' => 1, 'status' => 'passed',
-            'coding_exercise' => 'coding-latihan-1', 'coding_status' => 'completed', 'sort' => 'name'];
+        $filters = [
+            'q' => 'Filter',
+            'chapter' => 1,
+            'status' => 'passed',
+            'coding_exercise' => 'coding-latihan-1',
+            'coding_status' => 'completed',
+            'sort' => 'name'
+        ];
         $url = '/admin/scores?'.http_build_query($filters);
         $response = $this->actingAs($this->admin)->get($url.'&page=2')->assertOk();
         $users = $response->viewData('users');
@@ -312,8 +365,31 @@ class CodingReportsTest extends TestCase
         $this->submit($student, 1, 'failed', 0);
         $rows = $this->csv();
         $this->assertCount(2, $rows);
-        $this->assertSame(['Nama Pengguna', 'Email', 'BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5', 'BAB 6', 'Evaluasi Akhir', 'Status Evaluasi', 'Kuis Selesai', 'Percobaan Selesai', 'Rata-rata Kuis Terbaik', 'Status Kuis', 'Pengerjaan Terakhir'], array_slice($rows[0], 0, 15));
-        $this->assertSame(['Coding Latihan 1 — Nilai Terbaik', 'Coding Latihan 1 — Status', 'Coding Latihan 2 — Nilai Terbaik', 'Coding Latihan 2 — Status', 'Coding — Latihan Selesai', 'Coding — Persentase Progres'], array_slice($rows[0], 15));
+        $this->assertSame([
+            'Nama Pengguna',
+            'Email',
+            'BAB 1',
+            'BAB 2',
+            'BAB 3',
+            'BAB 4',
+            'BAB 5',
+            'BAB 6',
+            'Evaluasi Akhir',
+            'Status Evaluasi',
+            'Kuis Selesai',
+            'Percobaan Selesai',
+            'Rata-rata Kuis Terbaik',
+            'Status Kuis',
+            'Pengerjaan Terakhir'
+        ], array_slice($rows[0], 0, 15));
+        $this->assertSame([
+            'Coding Latihan 1 — Nilai Terbaik',
+            'Coding Latihan 1 — Status',
+            'Coding Latihan 2 — Nilai Terbaik',
+            'Coding Latihan 2 — Status',
+            'Coding — Latihan Selesai',
+            'Coding — Persentase Progres'
+        ], array_slice($rows[0], 15));
         $this->assertSame("'".$student->name, $rows[1][0]);
         $this->assertSame(['0', 'Belum Lulus', '—', 'Belum Dikerjakan', '0', '0'], array_slice($rows[1], 15));
         $this->assertCount(21, $rows[1]);
@@ -321,7 +397,13 @@ class CodingReportsTest extends TestCase
 
     public function test_coding_filter_inputs_are_validated(): void
     {
-        foreach ([['coding_exercise' => 'live-code'], ['coding_exercise' => ['coding-latihan-1']], ['coding_status' => 'passed'], ['coding_status' => ['completed']], ['sort' => 'coding_best desc; DROP TABLE users']] as $query) {
+        foreach ([
+            ['coding_exercise' => 'live-code'],
+            ['coding_exercise' => ['coding-latihan-1']],
+            ['coding_status' => 'passed'],
+            ['coding_status' => ['completed']],
+            ['sort' => 'coding_best desc; DROP TABLE users']
+        ] as $query) {
             foreach (['/admin/scores', '/admin/scores/export', '/admin/users'] as $uri) {
                 $this->actingAs($this->admin)->getJson($uri.'?'.http_build_query($query))->assertUnprocessable();
             }

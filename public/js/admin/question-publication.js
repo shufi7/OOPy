@@ -3,7 +3,9 @@ export function publicationPreview(types, minimum, maximum) {
     const multipleChoice = types.filter(type => type === 'multiple_choice').length;
     const codeFill = types.filter(type => type === 'code_fill').length;
     return {
-        count, multipleChoice, codeFill,
+        count,
+        multipleChoice,
+        codeFill,
         weight: count > 0 ? 100 / count : null,
         valid: count >= minimum && count <= maximum && multipleChoice + codeFill === count,
     };

@@ -12,8 +12,21 @@ use Illuminate\Validation\ValidationException;
 class MaterialContentService
 {
     private const SECTION_SYNC_FIELDS = [
-        'title', 'nav_title', 'paragraphs', 'code', 'output', 'tip', 'media', 'learning_check',
-        'tables', 'breakdown', 'hierarchy', 'examples', 'instructions', 'exploration', 'practice',
+        'title',
+        'nav_title',
+        'paragraphs',
+        'code',
+        'output',
+        'tip',
+        'media',
+        'learning_check',
+        'tables',
+        'breakdown',
+        'hierarchy',
+        'examples',
+        'instructions',
+        'exploration',
+        'practice',
     ];
 
     private const GLOBAL_SYNC_FIELDS = ['description', 'objectives', 'summary', 'reflection'];
@@ -105,7 +118,15 @@ class MaterialContentService
         $record ??= Schema::hasTable('material_contents') ? MaterialContent::where('material_id', $material->id)->first() : null;
         $current = $this->sourceHash($material->slug);
         if (! $record) {
-            return ['label' => 'Materi bawaan', 'tone' => 'neutral', 'drift' => false, 'review' => false, 'published' => false, 'draft_changed' => false, 'source_hash' => $current];
+            return [
+                'label' => 'Materi bawaan',
+                'tone' => 'neutral',
+                'drift' => false,
+                'review' => false,
+                'published' => false,
+                'draft_changed' => false,
+                'source_hash' => $current
+            ];
         }
 
         $published = $record->published_at !== null;
@@ -119,7 +140,15 @@ class MaterialContentService
                 : (! $published ? 'Draf belum dipublikasikan'
                     : ($draftChanged ? 'Draf belum dipublikasikan' : 'Sudah dipublikasikan')));
 
-        return ['label' => $label, 'tone' => $legacy || $drift ? 'warning' : ($published && ! $draftChanged ? 'success' : 'neutral'), 'drift' => $drift, 'review' => $legacy, 'published' => $published, 'draft_changed' => $draftChanged, 'source_hash' => $current];
+        return [
+            'label' => $label,
+            'tone' => $legacy || $drift ? 'warning' : ($published && ! $draftChanged ? 'success' : 'neutral'),
+            'drift' => $drift,
+            'review' => $legacy,
+            'published' => $published,
+            'draft_changed' => $draftChanged,
+            'source_hash' => $current
+        ];
     }
 
     public function compose(Material $material, array $data, bool $persistUploads = false, array &$createdFiles = []): array
@@ -197,7 +226,12 @@ class MaterialContentService
                 if ($isNew) {
                     $record->draft_source_hash = $this->sourceHash($material->slug);
                 }
-                $record->fill(['draft_title' => $data['title'], 'draft' => $content, 'lock_version' => $version + 1, 'updated_by' => $userId])->save();
+                $record->fill([
+                    'draft_title' => $data['title'],
+                    'draft' => $content,
+                    'lock_version' => $version + 1,
+                    'updated_by' => $userId
+                ])->save();
 
                 return $record;
             }, 3);
@@ -219,48 +253,111 @@ class MaterialContentService
         $sourceTitle = $this->registry()[$material->slug]['judul'] ?? $material->title;
         $currentTitle = $this->editor($material)['title'];
         if ($currentTitle !== $sourceTitle) {
-            $changes[] = ['key' => 'global:title', 'label' => 'Judul BAB', 'section' => null, 'field' => 'title', 'current' => $currentTitle, 'source' => $sourceTitle];
+            $changes[] = [
+                'key' => 'global:title',
+                'label' => 'Judul BAB',
+                'section' => null,
+                'field' => 'title',
+                'current' => $currentTitle,
+                'source' => $sourceTitle
+            ];
         }
         foreach (self::GLOBAL_SYNC_FIELDS as $field) {
             if (($current[$field] ?? null) !== ($source[$field] ?? null)) {
-                $changes[] = ['key' => 'global:'.$field, 'label' => ucfirst($field), 'section' => null, 'field' => $field, 'current' => $current[$field] ?? null, 'source' => $source[$field] ?? null];
+                $changes[] = [
+                    'key' => 'global:'.$field,
+                    'label' => ucfirst($field),
+                    'section' => null,
+                    'field' => $field,
+                    'current' => $current[$field] ?? null,
+                    'source' => $source[$field] ?? null
+                ];
             }
         }
         foreach (self::PROTECTED_SYNC_FIELDS as $field) {
             if (($current[$field] ?? null) !== ($source[$field] ?? null)) {
-                $changes[] = ['key' => 'protected:global:'.$field, 'label' => ucfirst(str_replace('_', ' ', $field)).' · komponen terlindungi', 'section' => null, 'field' => '__protected', 'current' => empty($current[$field]) ? 'Tidak ada pada snapshot saat ini' : 'Ada pada snapshot saat ini', 'source' => empty($source[$field]) ? 'Tidak ada pada file sumber' : 'Ada pada file sumber'];
+                $changes[] = [
+                    'key' => 'protected:global:'.$field,
+                    'label' => ucfirst(str_replace('_', ' ', $field)).' · komponen terlindungi',
+                    'section' => null,
+                    'field' => '__protected',
+                    'current' => empty($current[$field]) ? 'Tidak ada pada snapshot saat ini' : 'Ada pada snapshot saat ini',
+                    'source' => empty($source[$field]) ? 'Tidak ada pada file sumber' : 'Ada pada file sumber'
+                ];
             }
         }
         $currentSections = collect($current['sections'] ?? [])->keyBy('id');
         $sourceSections = collect($source['sections'] ?? [])->keyBy('id');
         if ($currentSections->keys()->all() !== $sourceSections->keys()->all()) {
-            $changes[] = ['key' => 'global:sections_order', 'label' => 'Urutan bagian berdasarkan file sumber', 'section' => null, 'field' => 'sections_order', 'current' => $currentSections->keys()->all(), 'source' => $sourceSections->keys()->all()];
+            $changes[] = [
+                'key' => 'global:sections_order',
+                'label' => 'Urutan bagian berdasarkan file sumber',
+                'section' => null,
+                'field' => 'sections_order',
+                'current' => $currentSections->keys()->all(),
+                'source' => $sourceSections->keys()->all()
+            ];
         }
         foreach ($sourceSections as $id => $sourceSection) {
             if (! $currentSections->has($id)) {
-                $changes[] = ['key' => 'section:'.$id.':__new', 'label' => 'Tambahkan bagian sumber “'.($sourceSection['title'] ?? $id).'”', 'section' => $id, 'field' => '__new', 'current' => null, 'source' => $sourceSection];
+                $changes[] = [
+                    'key' => 'section:'.$id.':__new',
+                    'label' => 'Tambahkan bagian sumber “'.($sourceSection['title'] ?? $id).'”',
+                    'section' => $id,
+                    'field' => '__new',
+                    'current' => null,
+                    'source' => $sourceSection
+                ];
                 continue;
             }
             $currentSection = $currentSections[$id];
             foreach (self::SECTION_SYNC_FIELDS as $field) {
                 if (($currentSection[$field] ?? null) !== ($sourceSection[$field] ?? null)) {
-                    $changes[] = ['key' => 'section:'.$id.':'.$field, 'label' => ($sourceSection['title'] ?? $id).' · '.$field, 'section' => $id, 'field' => $field, 'current' => $currentSection[$field] ?? null, 'source' => $sourceSection[$field] ?? null];
+                    $changes[] = [
+                        'key' => 'section:'.$id.':'.$field,
+                        'label' => ($sourceSection['title'] ?? $id).' · '.$field,
+                        'section' => $id,
+                        'field' => $field,
+                        'current' => $currentSection[$field] ?? null,
+                        'source' => $sourceSection[$field] ?? null
+                    ];
                 }
             }
             foreach (self::PROTECTED_SYNC_FIELDS as $field) {
                 if (($currentSection[$field] ?? null) !== ($sourceSection[$field] ?? null)) {
-                    $changes[] = ['key' => 'protected:section:'.$id.':'.$field, 'label' => ($sourceSection['title'] ?? $id).' · '.str_replace('_', ' ', $field).' terlindungi', 'section' => $id, 'field' => '__protected', 'current' => empty($currentSection[$field]) ? 'Tidak ada pada draf' : 'Berbeda/tersedia pada draf', 'source' => empty($sourceSection[$field]) ? 'Tidak ada pada file sumber' : 'Berbeda/tersedia pada file sumber'];
+                    $changes[] = [
+                        'key' => 'protected:section:'.$id.':'.$field,
+                        'label' => ($sourceSection['title'] ?? $id).' · '.str_replace('_', ' ', $field).' terlindungi',
+                        'section' => $id,
+                        'field' => '__protected',
+                        'current' => empty($currentSection[$field]) ? 'Tidak ada pada draf' : 'Berbeda/tersedia pada draf',
+                        'source' => empty($sourceSection[$field]) ? 'Tidak ada pada file sumber' : 'Berbeda/tersedia pada file sumber'
+                    ];
                 }
             }
         }
         foreach ($currentSections->keys()->diff($sourceSections->keys()) as $id) {
-            $changes[] = ['key' => 'section:'.$id.':__removed', 'label' => 'Bagian “'.($currentSections[$id]['title'] ?? $id).'” tidak ada di file sumber', 'section' => $id, 'field' => '__removed', 'current' => $currentSections[$id], 'source' => null];
+            $changes[] = [
+                'key' => 'section:'.$id.':__removed',
+                'label' => 'Bagian “'.($currentSections[$id]['title'] ?? $id).'” tidak ada di file sumber',
+                'section' => $id,
+                'field' => '__removed',
+                'current' => $currentSections[$id],
+                'source' => null
+            ];
         }
         $record = Schema::hasTable('material_contents') ? MaterialContent::where('material_id', $material->id)->first() : null;
         $currentSourceHash = $this->sourceHash($material->slug);
         $draftNeedsReview = $record && (! $record->draft_source_hash || ! hash_equals($record->draft_source_hash, $currentSourceHash));
         if (! $changes && $draftNeedsReview) {
-            $changes[] = ['key' => 'review:source', 'label' => 'Tidak ada perubahan isi; catat bahwa versi sumber saat ini telah ditinjau', 'section' => null, 'field' => '__review', 'current' => 'Versi tersimpan', 'source' => 'Versi sumber saat ini'];
+            $changes[] = [
+                'key' => 'review:source',
+                'label' => 'Tidak ada perubahan isi; catat bahwa versi sumber saat ini telah ditinjau',
+                'section' => null,
+                'field' => '__review',
+                'current' => 'Versi tersimpan',
+                'source' => 'Versi sumber saat ini'
+            ];
         }
 
         return $changes;
@@ -392,7 +489,14 @@ class MaterialContentService
             if ($record->lock_version !== $version) {
                 throw ValidationException::withMessages(['version' => 'Draf telah berubah. Periksa kembali pratinjau terbaru.']);
             }
-            $record->update(['published_title' => $record->draft_title, 'published' => $record->draft, 'published_source_hash' => $record->draft_source_hash, 'published_at' => now(), 'updated_by' => $userId, 'lock_version' => $version + 1]);
+            $record->update([
+                'published_title' => $record->draft_title,
+                'published' => $record->draft,
+                'published_source_hash' => $record->draft_source_hash,
+                'published_at' => now(),
+                'updated_by' => $userId,
+                'lock_version' => $version + 1
+            ]);
         }, 3);
     }
 
@@ -459,7 +563,11 @@ class MaterialContentService
             if (! in_array($layout, ['compare', 'flow'], true) || empty(trim((string) ($visualization['caption'] ?? '')))) {
                 throw ValidationException::withMessages(['learning_check' => 'Lengkapi caption dan tata letak visualisasi.']);
             }
-            $check['visualization'] = ['caption' => trim($visualization['caption']), 'layout' => $layout, 'items' => $items];
+            $check['visualization'] = [
+                'caption' => trim($visualization['caption']),
+                'layout' => $layout,
+                'items' => $items
+            ];
         }
 
         return $check;

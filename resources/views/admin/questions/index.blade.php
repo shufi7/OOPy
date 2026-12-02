@@ -45,9 +45,9 @@
                 <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="clipboard" /></span>Jumlah soal aktif</dt><dd data-publication-active="count">{{ $active->count() }}</dd></div>
                 <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="list" /></span>Pilihan ganda aktif</dt><dd>{{ $active->where('question_type', 'multiple_choice')->count() }}</dd></div>
                 <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="code" /></span>Isian kode aktif</dt><dd>{{ $active->where('question_type', 'code_fill')->count() }}</dd></div>
-                <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="star" /></span>Bobot per soal</dt><dd data-publication-active="weight">{{ $active->isEmpty() ? 'Belum tersedia' : \App\Services\ChapterQuizScoring::format(100 / $active->count()).' poin' }}</dd></div>
+                <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="star" /></span>Bobot per soal</dt><dd data-publication-active="weight">{{ $active->isEmpty() ? 'Belum tersedia' : \App\Services\Learning\ChapterQuizScoring::format(100 / $active->count()).' poin' }}</dd></div>
                 <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="trophy" /></span>Nilai maksimal</dt><dd>100</dd></div>
-                <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="shield-check" /></span>Nilai minimum kelulusan</dt><dd>{{ \App\Services\ChapterQuizScoring::format(\App\Services\ChapterQuizScoring::passingScore()) }}</dd></div>
+                <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="shield-check" /></span>Nilai minimum kelulusan</dt><dd>{{ \App\Services\Learning\ChapterQuizScoring::format(\App\Services\Learning\ChapterQuizScoring::passingScore()) }}</dd></div>
             </dl>
         </section>
         <div class="admin-question-preview" aria-labelledby="selected-preview-title">
@@ -56,7 +56,7 @@
             <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="clipboard" /></span>Soal terpilih</dt><dd data-publication="count">{{ $selected->count() }}</dd></div>
             <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="list" /></span>Pilihan ganda</dt><dd data-publication="multiple-choice">{{ $selected->where('question_type', 'multiple_choice')->count() }}</dd></div>
             <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="code" /></span>Isian kode</dt><dd data-publication="code-fill">{{ $selected->where('question_type', 'code_fill')->count() }}</dd></div>
-            <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="star" /></span>Bobot per soal</dt><dd data-publication="weight">{{ $selected->isEmpty() ? 'Belum tersedia' : \App\Services\ChapterQuizScoring::format(100 / $selected->count()).' poin' }}</dd></div>
+            <div><dt><span class="admin-question-stat-icon"><x-dashboard-icon name="star" /></span>Bobot per soal</dt><dd data-publication="weight">{{ $selected->isEmpty() ? 'Belum tersedia' : \App\Services\Learning\ChapterQuizScoring::format(100 / $selected->count()).' poin' }}</dd></div>
         </dl>
         <div class="admin-question-preview-feedback">
             <span class="admin-question-feedback-icon admin-question-valid"><x-dashboard-icon name="check-circle" /></span><span class="admin-question-feedback-icon admin-question-invalid"><x-dashboard-icon name="info" /></span>

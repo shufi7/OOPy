@@ -4,7 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\Question;
 use App\Models\Quiz;
-use App\Services\ChapterQuizService;
+use App\Services\Learning\ChapterQuizService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -14,8 +14,16 @@ class QuestionBankService
     public function questionVersion(Question $question): string
     {
         return hash('sha256', json_encode($question->only([
-            'quiz_id', 'question_type', 'question_text', 'code_snippet', 'options', 'correct_answer',
-            'explanation', 'display_order', 'publication_status', 'essay_rubric',
+            'quiz_id',
+            'question_type',
+            'question_text',
+            'code_snippet',
+            'options',
+            'correct_answer',
+            'explanation',
+            'display_order',
+            'publication_status',
+            'essay_rubric',
         ]), JSON_THROW_ON_ERROR));
     }
 

@@ -31,7 +31,8 @@ async function initialize() {
     await new Promise((resolve, reject) => window.require(['vs/editor/editor.main'], resolve, reject));
     const monaco = window.monaco;
     monaco.editor.defineTheme('oopy-night', {
-        base: 'vs-dark', inherit: true,
+        base: 'vs-dark',
+        inherit: true,
         rules: [
             { token: 'keyword', foreground: 'F185CE' },
             { token: 'string', foreground: 'E9D279' },
@@ -41,11 +42,16 @@ async function initialize() {
             { token: 'delimiter', foreground: 'A9AAC0' },
         ],
         colors: {
-            'editor.background': '#1E1E2E', 'editor.foreground': '#CDD0E0',
-            'editorLineNumber.foreground': '#9BA0B8', 'editorLineNumber.activeForeground': '#B3B0CC',
-            'editor.lineHighlightBackground': '#232336', 'editor.selectionBackground': '#41415B',
-            'editorCursor.foreground': '#B3CEFF', 'editorIndentGuide.background1': '#2B2B40',
-            'editorWidget.background': '#242437', 'editorGutter.background': '#1E1E2E',
+            'editor.background': '#1E1E2E',
+            'editor.foreground': '#CDD0E0',
+            'editorLineNumber.foreground': '#9BA0B8',
+            'editorLineNumber.activeForeground': '#B3B0CC',
+            'editor.lineHighlightBackground': '#232336',
+            'editor.selectionBackground': '#41415B',
+            'editorCursor.foreground': '#B3CEFF',
+            'editorIndentGuide.background1': '#2B2B40',
+            'editorWidget.background': '#242437',
+            'editorGutter.background': '#1E1E2E',
         },
     });
     return window.monaco;

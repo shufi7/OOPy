@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\ExerciseSubmission;
 use App\Models\User;
-use App\Services\CertificateEligibilityService;
-use App\Services\CertificateTranscriptService;
+use App\Services\Certification\CertificateEligibilityService;
+use App\Services\Certification\CertificateTranscriptService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -97,7 +97,12 @@ class StaticCodingTest extends TestCase
     {
         $this->submit()->assertUnauthorized();
         $this->actingAs(User::factory()->create());
-        $this->postJson('/coding/latihan-1/submit', ['files' => $this->files(), 'score' => 100, 'status' => 'passed', 'user_id' => 1])
+        $this->postJson('/coding/latihan-1/submit', [
+            'files' => $this->files(),
+            'score' => 100,
+            'status' => 'passed',
+            'user_id' => 1
+        ])
             ->assertUnprocessable()->assertJsonValidationErrors(['score', 'status', 'user_id', 'payload']);
         $this->submit(1, ['main.py' => " \t\n"])->assertUnprocessable();
         $this->submit(1, ['main.py' => str_repeat('a', 30001)])->assertUnprocessable();
@@ -129,12 +134,25 @@ class StaticCodingTest extends TestCase
         $this->submit()->assertOk()->assertJsonPath('score', 100);
         Http::assertNothingSent();
 
-        config(['coding.grader_driver' => 'docker', 'coding.grader_url' => 'http://grader.test', 'coding.grader_token' => 'fixture']);
+        config([
+            'coding.grader_driver' => 'docker',
+            'coding.grader_url' => 'http://grader.test',
+            'coding.grader_token' => 'fixture'
+        ]);
         $ids = ['constructor', 'attributes', 'boundaries', 'normal', 'abnormal', 'updates', 'presentation'];
         $report = [
-            'version' => 2, 'exercise_key' => 'coding-latihan-1', 'status' => 'graded', 'output' => 'Output Docker fixture',
-            'checks' => array_map(fn ($id) => ['id' => $id, 'label' => $id, 'passed' => $id !== 'presentation',
-                'required' => $id !== 'presentation', 'weight' => $id === 'presentation' ? 10 : 15, 'feedback' => 'Fixture.'], $ids),
+            'version' => 2,
+            'exercise_key' => 'coding-latihan-1',
+            'status' => 'graded',
+            'output' => 'Output Docker fixture',
+            'checks' => array_map(fn ($id) => [
+                'id' => $id,
+                'label' => $id,
+                'passed' => $id !== 'presentation',
+                'required' => $id !== 'presentation',
+                'weight' => $id === 'presentation' ? 10 : 15,
+                'feedback' => 'Fixture.'
+            ], $ids),
         ];
         Http::fake(['grader.test/grade' => Http::sequence()->push($report)->push([], 503)]);
         config(['coding' => array_diff_key(config('coding'), ['grader_driver' => true])]);
@@ -149,6 +167,10 @@ class StaticCodingTest extends TestCase
             ->assertJsonPath('checks.0.id', 'execution')->assertJsonPath('completed', true);
         Http::assertSentCount(2);
         $this->assertDatabaseCount('exercise_submissions', 3);
-        $this->assertDatabaseHas('exercise_submissions', ['output' => 'Output Docker fixture', 'score' => 90, 'status' => 'passed']);
+        $this->assertDatabaseHas('exercise_submissions', [
+            'output' => 'Output Docker fixture',
+            'score' => 90,
+            'status' => 'passed'
+        ]);
     }
 }

@@ -7,9 +7,9 @@ use App\Models\ExerciseSubmission;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
-use App\Services\ChapterQuizService;
-use App\Services\DashboardProgressService;
-use App\Services\QuizGradingService;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\DashboardProgressService;
+use App\Services\Learning\QuizGradingService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Database\Eloquent\Model;
@@ -142,10 +142,25 @@ class DashboardTest extends TestCase
         $this->grade($user, 1, 4);
         $chapterQuiz = Quiz::where('slug', 'kuis-'.$this->slugs()[2])->firstOrFail();
         $user->quizAttempts()->create(['quiz_id' => $chapterQuiz->id, 'score' => 100]);
-        $user->quizAttempts()->create(['quiz_id' => $chapterQuiz->id, 'status' => 'completed', 'score' => null, 'completed_at' => now()]);
-        $user->quizAttempts()->create(['quiz_id' => $chapterQuiz->id, 'status' => 'expired', 'score' => 100, 'completed_at' => now()]);
+        $user->quizAttempts()->create([
+            'quiz_id' => $chapterQuiz->id,
+            'status' => 'completed',
+            'score' => null,
+            'completed_at' => now()
+        ]);
+        $user->quizAttempts()->create([
+            'quiz_id' => $chapterQuiz->id,
+            'status' => 'expired',
+            'score' => 100,
+            'completed_at' => now()
+        ]);
         $final = Quiz::where('type', 'final_exam')->firstOrFail();
-        $user->quizAttempts()->create(['quiz_id' => $final->id, 'status' => 'completed', 'score' => 100, 'completed_at' => now()]);
+        $user->quizAttempts()->create([
+            'quiz_id' => $final->id,
+            'status' => 'completed',
+            'score' => 100,
+            'completed_at' => now()
+        ]);
         $data = $this->actingAs($user)->get('/dashboard')->assertOk()->viewData('dashboard');
         $this->assertSame(90.0, $data['average_score']);
         $this->assertSame(4, $data['completed_attempts']);

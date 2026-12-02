@@ -7,10 +7,41 @@ use DomainException;
 final class PythonSubset
 {
     private const KEYWORDS = [
-        'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class',
-        'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global',
-        'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise',
-        'return', 'try', 'while', 'with', 'yield',
+        'False',
+        'None',
+        'True',
+        'and',
+        'as',
+        'assert',
+        'async',
+        'await',
+        'break',
+        'class',
+        'continue',
+        'def',
+        'del',
+        'elif',
+        'else',
+        'except',
+        'finally',
+        'for',
+        'from',
+        'global',
+        'if',
+        'import',
+        'in',
+        'is',
+        'lambda',
+        'nonlocal',
+        'not',
+        'or',
+        'pass',
+        'raise',
+        'return',
+        'try',
+        'while',
+        'with',
+        'yield',
     ];
 
     private const TOKEN = <<<'REGEX'
@@ -337,7 +368,18 @@ final class PythonSubset
         $left = $this->peek() === 'not' && $precedence <= 3 && $this->accept('not')
             ? ['not', $this->expression(3)]
             : $this->primary();
-        $operators = ['if' => 0, 'or' => 1, 'and' => 2, '<' => 4, '<=' => 4, '>' => 4, '>=' => 4, '==' => 4, '!=' => 4, '+' => 5];
+        $operators = [
+            'if' => 0,
+            'or' => 1,
+            'and' => 2,
+            '<' => 4,
+            '<=' => 4,
+            '>' => 4,
+            '>=' => 4,
+            '==' => 4,
+            '!=' => 4,
+            '+' => 5
+        ];
         while (($operators[$operator = $this->peek()] ?? -1) >= $precedence) {
             $this->take($operator);
             $level = $operators[$operator];

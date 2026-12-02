@@ -13,8 +13,14 @@ class CertificateOrder extends Model
 
     protected function casts(): array
     {
-        return ['user_id' => 'integer', 'amount' => 'integer', 'confirmed_at' => 'datetime',
-            'eligible_completed_at' => 'datetime', 'paid_at' => 'datetime', 'verified_at' => 'datetime'];
+        return [
+            'user_id' => 'integer',
+            'amount' => 'integer',
+            'confirmed_at' => 'datetime',
+            'eligible_completed_at' => 'datetime',
+            'paid_at' => 'datetime',
+            'verified_at' => 'datetime'
+        ];
     }
 
     public function user(): BelongsTo

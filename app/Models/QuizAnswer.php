@@ -12,7 +12,12 @@ class QuizAnswer extends LearningModel
 
     protected function casts(): array
     {
-        return ['attempt_id' => 'integer', 'question_id' => 'integer', 'quiz_id' => 'integer', 'is_correct' => 'boolean'];
+        return [
+            'attempt_id' => 'integer',
+            'question_id' => 'integer',
+            'quiz_id' => 'integer',
+            'is_correct' => 'boolean'
+        ];
     }
 
     protected function prepareForValidation(): void

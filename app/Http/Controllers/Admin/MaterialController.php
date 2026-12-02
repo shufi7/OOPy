@@ -26,7 +26,11 @@ class MaterialController extends Controller
 
     public function edit(Material $material, MaterialAssetService $assets)
     {
-        return view('admin.materials.edit', ['material' => $material, 'assetChoices' => $assets->choices(), 'chapterMeta' => $this->contents->registry()[$material->slug]] + $this->contents->editor($material));
+        return view('admin.materials.edit', [
+            'material' => $material,
+            'assetChoices' => $assets->choices(),
+            'chapterMeta' => $this->contents->registry()[$material->slug]
+        ] + $this->contents->editor($material));
     }
 
     public function update(MaterialRequest $request, Material $material)
@@ -58,7 +62,11 @@ class MaterialController extends Controller
         $changes = $this->contents->syncChanges($material);
         $publishedSummary = $this->contents->publishedSummary($material);
 
-        return view('admin.materials.sync', ['material' => $material, 'changes' => $changes, 'publishedSummary' => $publishedSummary] + $editor);
+        return view('admin.materials.sync', [
+            'material' => $material,
+            'changes' => $changes,
+            'publishedSummary' => $publishedSummary
+        ] + $editor);
     }
 
     public function synchronize(Request $request, Material $material)

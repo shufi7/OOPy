@@ -31,7 +31,11 @@ class MaterialAssetService
                     continue;
                 }
                 $relative = 'images/materi/'.$folder.'/'.basename($path);
-                $assets[] = ['src' => $relative, 'label' => basename($path), 'type' => $folder === 'photos' ? 'photo' : ($folder === 'uploads' ? null : 'diagram')];
+                $assets[] = [
+                    'src' => $relative,
+                    'label' => basename($path),
+                    'type' => $folder === 'photos' ? 'photo' : ($folder === 'uploads' ? null : 'diagram')
+                ];
             }
         }
 

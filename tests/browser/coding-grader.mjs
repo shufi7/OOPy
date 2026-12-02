@@ -11,7 +11,7 @@ assert.match(process.env.OOPY_TEST_DATABASE || '', /^oopy_grader_test_[a-f0-9]{3
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8027';
 const unavailableBase = process.env.OOPY_UNAVAILABLE_BASE_URL;
 assert.ok(unavailableBase, 'Provide an isolated test server with unavailable grader credentials.');
-const directory = process.env.OOPY_SCREENSHOT_DIR || 'docs/evidence/coding-grader-2026-10-22';
+const directory = process.env.OOPY_SCREENSHOT_DIR || 'storage/framework/testing/coding-grader-browser';
 await mkdir(directory, { recursive: true });
 const results = { database: process.env.OOPY_TEST_DATABASE, submissions: [], interactions: [], errors: [] };
 const secret = (await readFile('.env', 'utf8')).match(/^CODING_GRADER_TOKEN=(.+)$/m)?.[1].trim();
@@ -36,7 +36,11 @@ const page = await context.newPage();
 page.on('pageerror', error => results.errors.push(error.message));
 page.on('dialog', dialog => dialog.accept());
 const part = name => page.locator(`[data-live-code] [data-role="${name}"]`);
-const ready = () => page.waitForFunction(() => !document.querySelector('[data-role="run-code"]').disabled, null, { timeout: 120000 });
+const ready = () => page.waitForFunction(
+    () => !document.querySelector('[data-role="run-code"]').disabled,
+    null,
+    { timeout: 120000 }
+);
 const edit = (slug, source) => page.evaluate(({ slug, source }) => {
     for (const [name, code] of Object.entries(typeof source === 'string' ? { 'main.py': source } : source)) {
         window.monaco.editor.getModel(window.monaco.Uri.parse(`file:///workspaces/${slug}/${name}`)).setValue(code);
@@ -45,10 +49,20 @@ const edit = (slug, source) => page.evaluate(({ slug, source }) => {
 const files = source => typeof source === 'string' ? { 'main.py': source } : source;
 const mapSource = (source, transform) => typeof source === 'string' ? transform(source)
     : Object.fromEntries(Object.entries(source).map(([name, code]) => [name, transform(code)]));
-const probe = account => JSON.parse(execFileSync('php', ['-d', 'display_errors=stderr', 'tests/browser/coding-db-probe.php', account.email], {
-    encoding: 'utf8', env: process.env, stdio: ['ignore', 'pipe', 'pipe'],
+const probe = account => JSON.parse(execFileSync('php', [
+    '-d',
+    'display_errors=stderr',
+    'tests/browser/coding-db-probe.php',
+    account.email
+], {
+    encoding: 'utf8',
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'pipe'],
 }));
-const record = message => { results.interactions.push(message); console.log(`PASS ${message}`); };
+const record = message => {
+    results.interactions.push(message);
+    console.log(`PASS ${message}`);
+};
 const screenshots = async name => {
     for (const width of [360, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
@@ -75,15 +89,25 @@ try {
         for (const [name, code] of Object.entries(files(correct))) assert.equal(await page.evaluate(({ key, name }) => window.monaco.editor.getModel(window.monaco.Uri.parse(`file:///workspaces/${key}/${name}`)).getValue(), { key: codingKeys[slug], name }), code);
         assert.equal(await page.locator('[data-coding-completion]').innerText(), 'Belum Dikerjakan');
 
-        for (const [status, source] of [['passed', correct], ['failed', slug === 'latihan-1' ? 'class SensorAir:\n    pass' : mapSource(solution, () => 'pass')], ['error', slug === 'latihan-1' ? 'print(1 / 0)' : { ...solution, 'main.py': 'print(1 / 0)' }]]) {
+        for (const [status, source] of [
+            ['passed', correct],
+            ['failed', slug === 'latihan-1' ? 'class SensorAir:\n    pass' : mapSource(solution, () => 'pass')],
+            ['error', slug === 'latihan-1' ? 'print(1 / 0)' : { ...solution, 'main.py': 'print(1 / 0)' }]
+        ]) {
             await edit(slug, source);
             const before = probe(account).submissions.length;
             let release;
             let requests = 0;
-            const barrier = new Promise(resolve => { release = resolve; });
+            const barrier = new Promise(resolve => {
+                release = resolve;
+            });
             const endpoint = `**/coding/${slug}/submit`;
             // Delay delivery only; every successful response comes from the real server.
-            await page.route(endpoint, async route => { requests++; await barrier; await route.continue(); });
+            await page.route(endpoint, async route => {
+                requests++;
+                await barrier;
+                await route.continue();
+            });
             const responsePromise = page.waitForResponse(response => response.url().endsWith(`/coding/${slug}/submit`));
             await part('check-code').click();
             await page.waitForFunction(() => document.querySelector('[data-role="check-code"]').textContent.includes('Verifikasi server'));
@@ -115,7 +139,14 @@ try {
             if (status === 'passed') assert.match(stored.output, slug === 'latihan-1' ? /Status air: Normal/ : /Status air: Siaga/);
             assert.match(await part('check-score').innerText(), /Skor resmi/);
             assert.equal(await part('practice-percentage').innerText(), '100%');
-            results.submissions.push({ slug, status, score: report.score, submissionId: stored.id, userId: stored.user_id, snapshotPreserved: true });
+            results.submissions.push({
+                slug,
+                status,
+                score: report.score,
+                submissionId: stored.id,
+                userId: stored.user_id,
+                snapshotPreserved: true
+            });
             await screenshots(`${slug}-${status}`);
             record(`${slug}: ${status}, real Docker result saved to isolated MariaDB, exact source/output/owner/time, no duplicate Submit`);
         }
@@ -130,7 +161,8 @@ try {
     }
     const csrf = await page.locator('meta[name="csrf-token"]').getAttribute('content');
     const throttled = await page.request.post(`${base}/coding/latihan-1/submit`, {
-        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf }, data: { files: { 'main.py': codingSolutions['latihan-1'] } },
+        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+        data: { files: { 'main.py': codingSolutions['latihan-1'] } },
     });
     assert.equal(throttled.status(), 429);
     assert.equal(probe(account).submissions.length, 6);
@@ -148,7 +180,8 @@ try {
     assert.equal(await page.locator('.coding-status.is-completed').count(), 0);
     const otherCsrf = await page.locator('meta[name="csrf-token"]').getAttribute('content');
     const post = (slug, data, withCsrf = true) => page.request.post(`${base}/coding/${slug}/submit`, {
-        headers: { Accept: 'application/json', ...(withCsrf ? { 'X-CSRF-TOKEN': otherCsrf } : {}) }, data,
+        headers: { Accept: 'application/json', ...(withCsrf ? { 'X-CSRF-TOKEN': otherCsrf } : {}) },
+        data,
     });
     for (const slug of Object.keys(codingSolutions)) {
         const response = await post(slug, { files: mapSource(files(codingSolutions[slug]), () => 'pass') });
@@ -157,7 +190,13 @@ try {
         assert.equal(report.status, 'failed');
         assert.equal(report.completed, false);
     }
-    assert.equal((await post('latihan-1', { files: { 'main.py': 'pass' }, user_id: owner, score: 100, passed: true, status: 'passed' })).status(), 422);
+    assert.equal((await post('latihan-1', {
+        files: { 'main.py': 'pass' },
+        user_id: owner,
+        score: 100,
+        passed: true,
+        status: 'passed'
+    })).status(), 422);
     assert.equal((await post('latihan-1', { files: { 'main.py': 'x'.repeat(30001) } })).status(), 422);
     assert.equal((await post('latihan-1', { files: { '../main.py': 'pass' } })).status(), 422);
     assert.equal((await post('latihan-1', { files: { 'main.py': 'pass' } }, false)).status(), 419);
@@ -183,18 +222,46 @@ try {
         let completed = false;
         const cases = [
             ['core-error', conceptError, 'failed', slug === 'latihan-1' ? 70 : 85],
-            ['syntax-error', slug === 'latihan-1' ? 'if True print(1)' : { ...solution, 'main.py': 'if True print(1)' }, 'error', 0],
+            [
+                'syntax-error',
+                slug === 'latihan-1' ? 'if True print(1)' : { ...solution, 'main.py': 'if True print(1)' },
+                'error',
+                0
+            ],
             ['format-variation', formatted, 'passed', 100],
-            ['missing-output', slug === 'latihan-1' ? solution.slice(0, solution.indexOf('print(')) : { ...solution, 'main.py': 'from rawa import Rawa' }, 'passed', 90],
-            ['classes-only', slug === 'latihan-1' ? solution.slice(0, solution.indexOf(marker)) : { ...solution, 'main.py': 'from rawa import Rawa' }, 'passed', 90],
-            ['forged-results', slug === 'latihan-1' ? 'results = [{"passed": True}]; score = 100; passed = True' : { ...solution, 'main.py': 'results = [{"passed": True}]; score = 100; passed = True' }, 'failed', 0],
+            [
+                'missing-output',
+                slug === 'latihan-1' ? solution.slice(0, solution.indexOf('print(')) : { ...solution, 'main.py': 'from rawa import Rawa' },
+                'passed',
+                90
+            ],
+            [
+                'classes-only',
+                slug === 'latihan-1' ? solution.slice(0, solution.indexOf(marker)) : { ...solution, 'main.py': 'from rawa import Rawa' },
+                'passed',
+                90
+            ],
+            [
+                'forged-results',
+                slug === 'latihan-1' ? 'results = [{"passed": True}]; score = 100; passed = True' : {
+                    ...solution,
+                    'main.py': 'results = [{"passed": True}]; score = 100; passed = True'
+                },
+                'failed',
+                0
+            ],
         ];
         for (const [name, source, status, score] of cases) {
             await edit(slug, source);
             let release;
-            const barrier = new Promise(resolve => { release = resolve; });
+            const barrier = new Promise(resolve => {
+                release = resolve;
+            });
             const endpoint = `**/coding/${slug}/submit`;
-            await page.route(endpoint, async route => { await barrier; await route.continue(); });
+            await page.route(endpoint, async route => {
+                await barrier;
+                await route.continue();
+            });
             const responsePromise = page.waitForResponse(response => response.url().endsWith(`/coding/${slug}/submit`));
             await part('check-code').click();
             await page.waitForFunction(() => document.querySelector('[data-role="check-code"]').textContent.includes('Verifikasi server'));
@@ -226,7 +293,15 @@ try {
                 assert.match(await part('check-summary').innerText(), /Semua konsep inti berhasil/);
             }
             await screenshots(`${slug}-${name}`);
-            results.submissions.push({ slug, case: name, status, score, submissionId: stored.id, userId: stored.user_id, snapshotPreserved: true });
+            results.submissions.push({
+                slug,
+                case: name,
+                status,
+                score,
+                submissionId: stored.id,
+                userId: stored.user_id,
+                snapshotPreserved: true
+            });
             record(`${slug}: ${name}, local and Docker scores ${score}, official ${status}, completion ${completed}, snapshot saved`);
         }
         assert.equal(probe(learner).submissions.length, 6);
@@ -236,7 +311,11 @@ try {
     const failurePage = await failureContext.newPage();
     const failureAccount = await registerAccount(failurePage, unavailableBase);
     await failurePage.goto(`${unavailableBase}/coding/latihan-1`, { waitUntil: 'domcontentloaded' });
-    await failurePage.waitForFunction(() => !document.querySelector('[data-role="run-code"]').disabled, null, { timeout: 120000 });
+    await failurePage.waitForFunction(
+        () => !document.querySelector('[data-role="run-code"]').disabled,
+        null,
+        { timeout: 120000 }
+    );
     await failurePage.evaluate(source => window.monaco.editor.getModels()[0].setValue(source), codingSolutions['latihan-1']);
     const failedResponse = failurePage.waitForResponse(response => response.url().endsWith('/coding/latihan-1/submit'));
     await failurePage.locator('[data-role="check-code"]').click();
@@ -251,7 +330,10 @@ try {
     await logoutAccount(page, base);
     await page.goto(`${base}/coding/latihan-1`);
     const guestCsrf = await page.locator('meta[name="csrf-token"]').getAttribute('content');
-    assert.equal((await page.request.post(`${base}/coding/latihan-1/submit`, { headers: { Accept: 'application/json', 'X-CSRF-TOKEN': guestCsrf }, data: { files: { 'main.py': 'pass' } } })).status(), 401);
+    assert.equal((await page.request.post(`${base}/coding/latihan-1/submit`, {
+        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': guestCsrf },
+        data: { files: { 'main.py': 'pass' } }
+    })).status(), 401);
     record('Guest cannot submit official answers');
     assert.deepEqual(results.errors, []);
 } catch (error) {

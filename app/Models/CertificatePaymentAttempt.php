@@ -14,9 +14,13 @@ class CertificatePaymentAttempt extends Model
     protected function casts(): array
     {
         return [
-            'certificate_order_id' => 'integer', 'snap_token' => 'encrypted', 'redirect_url' => 'encrypted',
+            'certificate_order_id' => 'integer',
+            'snap_token' => 'encrypted',
+            'redirect_url' => 'encrypted',
             'academic_baseline' => 'array',
-            'request_started_at' => 'datetime', 'expires_at' => 'datetime', 'verified_at' => 'datetime',
+            'request_started_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'verified_at' => 'datetime',
         ];
     }
 

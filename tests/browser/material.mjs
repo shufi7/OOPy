@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { chapters, evaluationChapter } from './chapters.mjs';
+import { chapters, evaluationChapter } from './chapter-fixtures.mjs';
 import { cacheAssets, registerAccount, answerQuiz } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8017';
@@ -11,16 +11,22 @@ await cacheAssets(page.context());
 if (process.env.OOPY_ICON_CACHE) {
     await page.context().route('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/**', route => {
         const name = new URL(route.request().url()).pathname.split('/').at(-1);
-        return route.fulfill({ path: join(process.env.OOPY_ICON_CACHE, name),
+        return route.fulfill({
+            path: join(process.env.OOPY_ICON_CACHE, name),
             contentType: name.endsWith('.css') ? 'text/css' : name.endsWith('.woff2') ? 'font/woff2' : 'font/woff',
-            headers: { 'access-control-allow-origin': '*' } });
+            headers: { 'access-control-allow-origin': '*' }
+        });
     });
 }
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('dialog', (dialog) => dialog.accept());
 const chapterPath = '/materi/dasar-pemrograman-oop';
-const waitReady = () => page.waitForFunction(() => [...document.querySelectorAll('[data-role="run-code"]')].every((button) => !button.disabled), null, { timeout: 110000 });
+const waitReady = () => page.waitForFunction(
+    () => [...document.querySelectorAll('[data-role="run-code"]')].every((button) => !button.disabled),
+    null,
+    { timeout: 110000 }
+);
 const showGroup = async (name) => {
     const group = page.locator(`[data-toc-group="${name}"]`);
     if (!await group.evaluate((el) => el.open)) await group.locator(':scope > summary').click();
@@ -28,7 +34,11 @@ const showGroup = async (name) => {
 const inspectSidebar = async (width) => {
     assert.equal(await page.locator('[data-toc-group="materi"]').count(), 1);
     assert.equal(await page.locator('[data-toc-group="penutup"]').count(), 1);
-    assert.equal(await page.locator('#chapter-navigation').evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true, `Sidebar overflow at ${width}px`);
+    assert.equal(
+        await page.locator('#chapter-navigation').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        true,
+        `Sidebar overflow at ${width}px`
+    );
     const hashes = await page.locator('.material-toc nav a').evaluateAll((links) => links.map((link) => link.hash));
     assert.equal(new Set(hashes).size, hashes.length);
     assert.deepEqual(hashes, await page.locator('[data-material-section]').evaluateAll((sections) => sections.map((section) => `#${section.id}`)));
@@ -95,7 +105,9 @@ const inspectManualCollapse = async (width) => {
         // Explicit hash navigation and Back/Forward may reveal a closed group.
         await summary.click();
         await assertOpen(false);
-        await page.evaluate((hash) => { location.hash = hash; }, second);
+        await page.evaluate((hash) => {
+            location.hash = hash;
+        }, second);
         await waitActive(second);
         await assertOpen(true);
         await summary.click();
@@ -200,7 +212,20 @@ try {
     assert.equal(await page.locator('.material-toc nav a').count(), 12);
     await inspectInstructions();
     assert.ok((await page.locator('#bab1-status-air .oopy-live-task code').allTextContents()).includes('status_air(tinggi)'));
-    const sectionIds = ['tujuan', 'apersepsi', 'nilai-tipe-data-variabel', 'operator-ekspresi', 'input-output', 'percabangan', 'perulangan-list', 'fungsi', 'prosedural-ke-oop', 'rangkuman', 'refleksi', 'kuis'];
+    const sectionIds = [
+        'tujuan',
+        'apersepsi',
+        'nilai-tipe-data-variabel',
+        'operator-ekspresi',
+        'input-output',
+        'percabangan',
+        'perulangan-list',
+        'fungsi',
+        'prosedural-ke-oop',
+        'rangkuman',
+        'refleksi',
+        'kuis'
+    ];
     assert.deepEqual(await page.locator('[data-material-section]').evaluateAll((nodes) => nodes.map((node) => node.id)), sectionIds);
     assert.deepEqual(await page.locator('.material-toc nav a').evaluateAll((nodes) => nodes.map((node) => node.hash.slice(1))), sectionIds);
     assert.equal(await page.locator('.material-table').count(), 3);
@@ -262,7 +287,10 @@ try {
     const role = (name) => page.locator(`#bab1-status-air [data-role="${name}"]`);
     const chapterOneStarter = await page.evaluate(() => window.monaco.editor.getModel(window.monaco.Uri.parse('file:///workspaces/bab1-status-air/main.py')).getValue());
     const editChapterOne = (source) => page.evaluate((source) => window.monaco.editor.getModel(window.monaco.Uri.parse('file:///workspaces/bab1-status-air/main.py')).setValue(source), source);
-    const submitChapterOne = async () => { await role('check-code').click(); await waitReady(); };
+    const submitChapterOne = async () => {
+        await role('check-code').click();
+        await waitReady();
+    };
     await role('run-code').click();
     await waitReady();
     assert.match(await role('code-output').textContent(), /None/);
@@ -308,7 +336,11 @@ try {
         assert.equal(await mobile.locator(`.material-toc a[href="#${anchor}"]`).isVisible(), true);
         await mobile.close();
     }
-    const noJs = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 390, height: 900 } });
+    const noJs = await browser.newPage({
+        javaScriptEnabled: false,
+        reducedMotion: 'reduce',
+        viewport: { width: 390, height: 900 }
+    });
     await noJs.goto(`${base}${chapterPath}`, { waitUntil: 'domcontentloaded' });
     assert.equal(await noJs.locator('#kuis').count(), 1);
     await noJs.locator('.material-toc > summary').click();
@@ -464,7 +496,10 @@ for objek in sensor:
     const editSensor = (source) => page.evaluate((source) => {
         window.monaco.editor.getModel(window.monaco.Uri.parse('file:///workspaces/bab3-enkapsulasi-sensor/main.py')).setValue(source);
     }, source);
-    const submitSensor = async () => { await part('check-code').click(); await waitReady(); };
+    const submitSensor = async () => {
+        await part('check-code').click();
+        await waitReady();
+    };
     await submitSensor();
     assert.notEqual(await part('practice-percentage').textContent(), '100%');
     assert.ok(await part('check-list').locator('.is-failed').count() > 0);

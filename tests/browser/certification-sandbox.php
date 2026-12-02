@@ -2,8 +2,8 @@
 
 use App\Models\Certificate;
 use App\Models\User;
-use App\Services\CertificateIssuanceService;
-use App\Services\CertificatePdfService;
+use App\Services\Certification\CertificateIssuanceService;
+use App\Services\Certification\CertificatePdfService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Contracts\Console\Kernel;
@@ -19,11 +19,18 @@ if (! is_string($run) || ! preg_match('/^certification-[a-f0-9]{32}$/D', $run)) 
 $directory = $root.'/storage/framework/testing/'.$run;
 $database = $directory.'/database.sqlite';
 foreach ([
-    'APP_ENV' => 'local', 'APP_DEBUG' => 'false', 'XDEBUG_MODE' => 'off', 'APP_CONFIG_CACHE' => $directory.'/config.php',
+    'APP_ENV' => 'local',
+    'APP_DEBUG' => 'false',
+    'XDEBUG_MODE' => 'off',
+    'APP_CONFIG_CACHE' => $directory.'/config.php',
     'APP_KEY' => 'base64:'.base64_encode(str_repeat('c', 32)),
-    'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $database, 'DB_URL' => '',
-    'SESSION_DRIVER' => 'file', 'SESSION_COOKIE' => 'oopy_certification_qa',
-    'CACHE_STORE' => 'array', 'APP_URL' => getenv('OOPY_BASE_URL') ?: 'http://127.0.0.1:8047',
+    'DB_CONNECTION' => 'sqlite',
+    'DB_DATABASE' => $database,
+    'DB_URL' => '',
+    'SESSION_DRIVER' => 'file',
+    'SESSION_COOKIE' => 'oopy_certification_qa',
+    'CACHE_STORE' => 'array',
+    'APP_URL' => getenv('OOPY_BASE_URL') ?: 'http://127.0.0.1:8047',
 ] as $name => $value) {
     putenv($name.'='.$value);
     $_ENV[$name] = $_SERVER[$name] = $value;
@@ -72,7 +79,11 @@ Artisan::call('migrate', ['--force' => true]);
 Artisan::call('db:seed', ['--class' => OopyContentSeeder::class, '--force' => true]);
 Artisan::call('db:seed', ['--class' => CodingExerciseSeeder::class, '--force' => true]);
 foreach (['eligible', 'empty', 'concurrent'] as $kind) {
-    $user = User::create(['name' => 'Peserta Sertifikasi '.ucfirst($kind), 'email' => $kind.'.certification@example.test', 'password' => 'password123']);
+    $user = User::create([
+        'name' => 'Peserta Sertifikasi '.ucfirst($kind),
+        'email' => $kind.'.certification@example.test',
+        'password' => 'password123'
+    ]);
     if ($kind !== 'empty') {
         CertificationFixture::complete($user);
     }

@@ -82,9 +82,9 @@ Suite Laravel mencakup autentikasi, materi, kuis, Evaluasi Akhir, Live Coding, D
 
 | File | Perubahan |
 | --- | --- |
-| `.env.example`, `config/coding.php`, `app/Services/CodingGraderService.php` | Konfigurasi dan pemilihan driver. |
-| `app/Services/StaticCodingGraderService.php` | Integrasi katalog, rubrik, skor, dan feedback statis. |
+| `.env.example`, `config/coding.php`, `app/Services/Coding/CodingGraderService.php` | Konfigurasi dan pemilihan driver. |
+| `app/Services/Coding/StaticCodingGraderService.php` | Integrasi katalog, rubrik, skor, dan feedback statis. |
 | `app/Services/Coding/PythonSubset.php`, `StatusProof.php`, `ExampleProof.php` | Tokenisasi, parsing, analisis alur status, dan inferensi program contoh. |
-| `app/Http/Controllers/CodingController.php`, `resources/views/coding/show.blade.php`, `public/js/live-code/live-code-instance.js` | Penjelasan mode statis dan Submit resmi tanpa menunggu Pyodide. |
+| `app/Http/Controllers/Coding/CodingController.php`, `resources/views/coding/show.blade.php`, `public/js/live-code/live-code-instance.js` | Penjelasan mode statis dan Submit resmi tanpa menunggu Pyodide. |
 | `phpunit.xml`, `tests/Unit/StaticCodingProofTest.php`, `tests/Feature/StaticCodingTest.php`, `tests/Fixtures/coding-sensor.py` | Driver default suite dan pengujian statis baru. |
 | `docs/coding-grader-tanpa-docker.md` | Panduan aktivasi, verifikasi, dan rollback. |

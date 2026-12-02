@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Coding;
 
-use App\Services\CodingExerciseCatalog;
+use App\Services\Coding\CodingExerciseCatalog;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -27,11 +27,16 @@ class SubmitCodingRequest extends FormRequest
             'exercise_key' => ['prohibited'],
         ];
         foreach ($names as $name) {
-            $rules['files.'.str_replace('.', '\\.', $name)] = ['required', 'string', 'max:30000', function ($attribute, $value, $fail) use ($name) {
-                if (is_string($value) && (! preg_match('/[^\s\p{Z}\x{FEFF}]/u', $value) || strlen($value) > 60000)) {
-                    $fail($name.' wajib berisi kode; maksimal 30.000 karakter dan 60.000 byte UTF-8.');
+            $rules['files.'.str_replace('.', '\\.', $name)] = [
+                'required',
+                'string',
+                'max:30000',
+                function ($attribute, $value, $fail) use ($name) {
+                    if (is_string($value) && (! preg_match('/[^\s\p{Z}\x{FEFF}]/u', $value) || strlen($value) > 60000)) {
+                        $fail($name.' wajib berisi kode; maksimal 30.000 karakter dan 60.000 byte UTF-8.');
+                    }
                 }
-            }];
+            ];
         }
 
         return $rules;

@@ -48,7 +48,9 @@ class UpgradeFinalExam extends Command
                 $replacements = array_slice((require resource_path('materi/evaluasi-akhir.php'))['questions'], 15);
                 $essays = $questions->where('question_type', 'essay')->values();
                 $this->table(['Arsip soal', 'Isian kode pengganti', 'Kunci (server)'], $essays->map(fn ($question, $index) => [
-                    $question->id, $replacements[$index]['question'], $replacements[$index]['answer'],
+                    $question->id,
+                    $replacements[$index]['question'],
+                    $replacements[$index]['answer'],
                 ])->all());
                 if (! $this->option('apply')) {
                     $this->info('Preview saja. Tidak ada data yang ditulis. Gunakan --apply --quiz='.$quiz->id.' --package-version='.$version.' setelah paket ditinjau dan backup dibuat.');
@@ -64,9 +66,12 @@ class UpgradeFinalExam extends Command
                 foreach ($essays as $index => $essay) {
                     $replacement = $replacements[$index];
                     $draft = $bank->save([
-                        'quiz_id' => $quiz->id, 'question_type' => 'code_fill',
-                        'question_text' => $replacement['question'], 'code_snippet' => $replacement['code'],
-                        'options' => null, 'correct_answer' => $replacement['answer'],
+                        'quiz_id' => $quiz->id,
+                        'question_type' => 'code_fill',
+                        'question_text' => $replacement['question'],
+                        'code_snippet' => $replacement['code'],
+                        'options' => null,
+                        'correct_answer' => $replacement['answer'],
                         'display_order' => $essay->display_order ?? $essay->question_order,
                         'essay_rubric' => null,
                     ], $essay, $bank->questionVersion($essay));

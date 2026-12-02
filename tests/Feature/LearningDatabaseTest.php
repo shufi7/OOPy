@@ -69,13 +69,39 @@ class LearningDatabaseTest extends TestCase
 
     public function test_schema_has_ten_application_tables_and_keeps_framework_tables(): void
     {
-        foreach (['users', 'chapters', 'materials', 'user_progress', 'exercises', 'exercise_submissions', 'quizzes', 'questions', 'quiz_attempts', 'quiz_answers'] as $table) {
+        foreach ([
+            'users',
+            'chapters',
+            'materials',
+            'user_progress',
+            'exercises',
+            'exercise_submissions',
+            'quizzes',
+            'questions',
+            'quiz_attempts',
+            'quiz_answers'
+        ] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
-        foreach (['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens', 'migrations'] as $table) {
+        foreach ([
+            'sessions',
+            'cache',
+            'cache_locks',
+            'jobs',
+            'job_batches',
+            'failed_jobs',
+            'password_reset_tokens',
+            'migrations'
+        ] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
-        foreach (['quiz_questions', 'quiz_options', 'multiple_choice_questions', 'essay_questions', 'final_exams'] as $table) {
+        foreach ([
+            'quiz_questions',
+            'quiz_options',
+            'multiple_choice_questions',
+            'essay_questions',
+            'final_exams'
+        ] as $table) {
             $this->assertFalse(Schema::hasTable($table), $table);
         }
         $this->assertTrue(Schema::hasColumn('users', 'role'));
@@ -153,7 +179,14 @@ class LearningDatabaseTest extends TestCase
         $this->assertCount(1, $material->userProgress);
         $this->assertTrue($material->chapter->materials->contains($material));
         $exercise = $material->exercises()->firstOrFail();
-        $submission = ExerciseSubmission::create(['exercise_id' => $exercise->id, 'user_id' => $user->id, 'code' => 'print(1)', 'output' => '1', 'status' => 'passed', 'score' => 83.33]);
+        $submission = ExerciseSubmission::create([
+            'exercise_id' => $exercise->id,
+            'user_id' => $user->id,
+            'code' => 'print(1)',
+            'output' => '1',
+            'status' => 'passed',
+            'score' => 83.33
+        ]);
         $this->assertSame('83.33', $submission->score);
         $this->assertTrue($submission->exercise->is($exercise));
         $this->assertTrue($submission->user->is($user));
@@ -168,7 +201,12 @@ class LearningDatabaseTest extends TestCase
         $this->assertTrue($one->user->is($user));
         $this->assertTrue($one->quiz->is($quiz));
         $question = $quiz->questions()->firstOrFail();
-        $answer = QuizAnswer::create(['attempt_id' => $one->id, 'question_id' => $question->id, 'answer_text' => '0', 'is_correct' => false]);
+        $answer = QuizAnswer::create([
+            'attempt_id' => $one->id,
+            'question_id' => $question->id,
+            'answer_text' => '0',
+            'is_correct' => false
+        ]);
         $this->assertSame(false, $answer->is_correct);
         $this->assertSame($quiz->id, $answer->quiz_id);
         $this->assertTrue($answer->question->quiz->is($quiz));
@@ -196,13 +234,21 @@ class LearningDatabaseTest extends TestCase
         $material = Material::firstOrFail();
         UserProgress::create(['user_id' => $user->id, 'material_id' => $material->id]);
         $this->rejected(fn () => UserProgress::create(['user_id' => $user->id, 'material_id' => $material->id]));
-        $this->rejected(fn () => DB::table('user_progress')->insert(['user_id' => 999999, 'material_id' => $material->id, 'status' => 'in_progress']));
+        $this->rejected(fn () => DB::table('user_progress')->insert([
+            'user_id' => 999999,
+            'material_id' => $material->id,
+            'status' => 'in_progress'
+        ]));
         $this->rejected(fn () => $material->delete());
         $quiz = Quiz::firstOrFail();
         $attempt = $this->attemptFor($quiz, $user);
         $question = $quiz->questions()->firstOrFail();
         QuizAnswer::create(['attempt_id' => $attempt->id, 'question_id' => $question->id, 'answer_text' => '0']);
-        $this->rejected(fn () => QuizAnswer::create(['attempt_id' => $attempt->id, 'question_id' => $question->id, 'answer_text' => '1']));
+        $this->rejected(fn () => QuizAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $question->id,
+            'answer_text' => '1'
+        ]));
         $this->rejected(fn () => $question->delete());
         $this->rejected(fn () => $user->delete());
         $attempt->delete();
@@ -255,19 +301,50 @@ class LearningDatabaseTest extends TestCase
         $final = Quiz::where('type', 'final_exam')->firstOrFail();
         $attempt = $this->attemptFor($final);
         $foreign = Question::where('quiz_id', '!=', $final->id)->firstOrFail();
-        $this->rejected(fn () => QuizAnswer::create(['attempt_id' => $attempt->id, 'question_id' => $foreign->id, 'answer_text' => '0']), ValidationException::class);
-        $this->rejected(fn () => DB::table('quiz_answers')->insert(['attempt_id' => $attempt->id, 'question_id' => $foreign->id, 'quiz_id' => $final->id, 'answer_text' => '0']));
+        $this->rejected(fn () => QuizAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $foreign->id,
+            'answer_text' => '0'
+        ]), ValidationException::class);
+        $this->rejected(fn () => DB::table('quiz_answers')->insert([
+            'attempt_id' => $attempt->id,
+            'question_id' => $foreign->id,
+            'quiz_id' => $final->id,
+            'answer_text' => '0'
+        ]));
         $essay = Question::create([
-            'quiz_id' => $final->id, 'question_order' => 21, 'question_type' => 'essay',
-            'question_text' => 'Uraian historis untuk validasi database.', 'publication_status' => 'archived',
+            'quiz_id' => $final->id,
+            'question_order' => 21,
+            'question_type' => 'essay',
+            'question_text' => 'Uraian historis untuk validasi database.',
+            'publication_status' => 'archived',
         ]);
-        $this->rejected(fn () => QuizAnswer::create(['attempt_id' => $attempt->id, 'question_id' => $essay->id, 'answer_text' => 'Penjelasan', 'is_correct' => false]), ValidationException::class);
-        $this->rejected(fn () => DB::table('quiz_answers')->insert(['attempt_id' => $attempt->id, 'question_id' => $essay->id, 'quiz_id' => $final->id, 'answer_text' => 'Penjelasan', 'is_correct' => false]));
-        $answer = QuizAnswer::create(['attempt_id' => $attempt->id, 'question_id' => $essay->id, 'answer_text' => 'Penjelasan']);
+        $this->rejected(fn () => QuizAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $essay->id,
+            'answer_text' => 'Penjelasan',
+            'is_correct' => false
+        ]), ValidationException::class);
+        $this->rejected(fn () => DB::table('quiz_answers')->insert([
+            'attempt_id' => $attempt->id,
+            'question_id' => $essay->id,
+            'quiz_id' => $final->id,
+            'answer_text' => 'Penjelasan',
+            'is_correct' => false
+        ]));
+        $answer = QuizAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $essay->id,
+            'answer_text' => 'Penjelasan'
+        ]);
         $this->assertNull($answer->fresh()->is_correct);
         $this->seedContent();
         $this->assertTrue($answer->fresh()->question->is($essay));
-        $this->rejected(fn () => $essay->update(['question_type' => 'code_fill', 'code_snippet' => '___', 'correct_answer' => 'return']), ValidationException::class);
+        $this->rejected(fn () => $essay->update([
+            'question_type' => 'code_fill',
+            'code_snippet' => '___',
+            'correct_answer' => 'return'
+        ]), ValidationException::class);
     }
 
     public function test_empty_schema_rollback_and_reapply_preserve_existing_users(): void

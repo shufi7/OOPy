@@ -6,8 +6,8 @@ use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\User;
 use App\Services\Admin\QuestionBankService;
-use App\Services\ChapterQuizService;
-use App\Services\QuizGradingService;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\QuizGradingService;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\Quiz\QuizTestCase;
@@ -84,7 +84,8 @@ class QuestionBankTest extends QuizTestCase
         $this->assertSame('Pertanyaan tambahan', $draft->question_text);
         $this->assertCount(5, $quiz->fresh()->questions);
         $this->post('/admin/questions/quizzes/'.$quiz->id.'/publish', [
-            'question_ids' => [], 'package_version' => app(QuestionBankService::class)->packageVersion($quiz->questions),
+            'question_ids' => [],
+            'package_version' => app(QuestionBankService::class)->packageVersion($quiz->questions),
         ])
             ->assertSessionHasErrors('question_ids');
         $this->get('/materi/'.$quiz->chapter->slug)->assertOk();
@@ -136,7 +137,11 @@ class QuestionBankTest extends QuizTestCase
         $this->assertSame('Soal versi revisi Admin', $draft->fresh()->question_text);
         $this->assertSame($originalText, $original->fresh()->question_text);
         $this->assertTrue($quiz->fresh()->questions->contains('id', $draft->id));
-        $this->assertDatabaseHas('quiz_answers', ['attempt_id' => $attempt->id, 'question_id' => $original->id, 'is_correct' => true]);
+        $this->assertDatabaseHas('quiz_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $original->id,
+            'is_correct' => true
+        ]);
         $this->assertSame($draft->id, $chapterQuizzes->publicQuestions($quiz->fresh())[0]['question_id']);
         $this->get('/materi/'.$quiz->chapter->slug)->assertOk()->assertSee('Soal versi revisi Admin');
     }

@@ -18,7 +18,9 @@ if (material) {
         const group = link?.closest('.material-toc-group');
         if (group) group.open = true;
     };
-    const syncMenu = () => { menu.open = desktop.matches; };
+    const syncMenu = () => {
+        menu.open = desktop.matches;
+    };
     syncMenu();
     desktop.addEventListener('change', syncMenu);
 

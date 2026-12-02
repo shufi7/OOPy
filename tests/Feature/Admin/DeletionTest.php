@@ -7,8 +7,8 @@ use App\Models\FinalExamAttempt;
 use App\Models\Question;
 use App\Models\User;
 use App\Services\Admin\QuestionBankService;
-use App\Services\ChapterQuizService;
-use App\Services\QuizGradingService;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\QuizGradingService;
 use Database\Seeders\CodingExerciseSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +27,14 @@ class DeletionTest extends QuizTestCase
     private function draft(): Question
     {
         $question = $this->quiz()->questions->first();
-        $data = $question->only(['quiz_id', 'question_type', 'question_text', 'code_snippet', 'options', 'correct_answer']);
+        $data = $question->only([
+            'quiz_id',
+            'question_type',
+            'question_text',
+            'code_snippet',
+            'options',
+            'correct_answer'
+        ]);
 
         return app(QuestionBankService::class)->save($data, $question);
     }
@@ -89,11 +96,19 @@ class DeletionTest extends QuizTestCase
             $attempt = $chapter->start($quiz, $owner);
             $attemptIds[$owner->id] = $attempt->id;
             $grader->submit($quiz, $attempt, $owner, $this->answers($quiz)['answers']);
-            $owner->exerciseSubmissions()->create(['exercise_id' => Exercise::firstOrFail()->id,
-                'code' => 'print(1)', 'status' => 'passed', 'score' => 100]);
+            $owner->exerciseSubmissions()->create([
+                'exercise_id' => Exercise::firstOrFail()->id,
+                'code' => 'print(1)',
+                'status' => 'passed',
+                'score' => 100
+            ]);
             $this->actingAs($owner)->postJson(route('evaluasi.attempts.start'))->assertOk();
-            DB::table('sessions')->insert(['id' => 'session-'.$owner->id, 'user_id' => $owner->id,
-                'payload' => 'fixture', 'last_activity' => time()]);
+            DB::table('sessions')->insert([
+                'id' => 'session-'.$owner->id,
+                'user_id' => $owner->id,
+                'payload' => 'fixture',
+                'last_activity' => time()
+            ]);
             DB::table('password_reset_tokens')->insert(['email' => $owner->email, 'token' => 'fixture', 'created_at' => now()]);
         }
         $otherAttempt = $other->quizAttempts()->sole();
@@ -101,7 +116,13 @@ class DeletionTest extends QuizTestCase
         $this->actingAs($this->admin())->delete(route('admin.users.destroy', $user), ['email_confirmation' => $user->email])
             ->assertRedirect(route('admin.users.index'))->assertSessionHas('success');
         $this->assertModelMissing($user);
-        foreach (['user_progress', 'quiz_attempts', 'exercise_submissions', 'final_exam_attempts', 'sessions'] as $table) {
+        foreach ([
+            'user_progress',
+            'quiz_attempts',
+            'exercise_submissions',
+            'final_exam_attempts',
+            'sessions'
+        ] as $table) {
             $this->assertDatabaseMissing($table, ['user_id' => $user->id]);
             $this->assertDatabaseHas($table, ['user_id' => $other->id]);
         }

@@ -26,7 +26,11 @@ const checkContrast = async () => {
     const samples = await page.locator('.coding-eyebrow, .coding-index h1, .coding-index h2, .coding-index p, .coding-skills li, .coding-index .coding-status, .coding-index .btn').evaluateAll(nodes => nodes.map(node => {
         let surface = node;
         while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)' && surface.parentElement) surface = surface.parentElement;
-        return { text: node.textContent.trim(), color: getComputedStyle(node).color, background: getComputedStyle(surface).backgroundColor };
+        return {
+            text: node.textContent.trim(),
+            color: getComputedStyle(node).color,
+            background: getComputedStyle(surface).backgroundColor
+        };
     }));
     const luminance = color => {
         const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
@@ -51,8 +55,15 @@ const reflow = async label => {
         const boxes = await cards.evaluateAll(nodes => nodes.map(node => {
             const rect = node.getBoundingClientRect();
             const button = node.querySelector('.coding-action').getBoundingClientRect();
-            return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right,
-                buttonBottom: button.bottom, buttonHeight: button.height, buttonWidth: button.width };
+            return {
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+                buttonBottom: button.bottom,
+                buttonHeight: button.height,
+                buttonWidth: button.width
+            };
         }));
         assert.ok(boxes.every(box => box.buttonHeight >= 44 && box.buttonWidth >= 44));
         if (width >= 992) {
@@ -107,7 +118,11 @@ try {
             const node = document.activeElement;
             if (!node.closest('.coding-index')) return null;
             const style = getComputedStyle(node);
-            return { href: new URL(node.href).pathname, outline: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+            return {
+                href: new URL(node.href).pathname,
+                outline: style.outlineStyle,
+                width: parseFloat(style.outlineWidth)
+            };
         });
         if (focused) {
             assert.notEqual(focused.outline, 'none');
@@ -140,9 +155,24 @@ try {
     // The existing admin-sandbox.php fixture supplies these accounts in a disposable SQLite DB.
     if (process.argv.includes('--auth')) {
         for (const scenario of [
-            { email: 'empty.browser@example.test', statuses: ['Belum Dikerjakan', 'Belum Dikerjakan'], actions: ['Mulai Latihan', 'Mulai Latihan'], label: 'unstarted' },
-            { email: 'zero.browser@example.test', statuses: ['Belum Lulus', 'Belum Dikerjakan'], actions: ['Lanjutkan Latihan', 'Mulai Latihan'], label: 'attempted' },
-            { email: 'student.browser@example.test', statuses: ['Selesai', 'Belum Lulus'], actions: ['Kerjakan Lagi', 'Lanjutkan Latihan'], label: 'completed' },
+            {
+                email: 'empty.browser@example.test',
+                statuses: ['Belum Dikerjakan', 'Belum Dikerjakan'],
+                actions: ['Mulai Latihan', 'Mulai Latihan'],
+                label: 'unstarted'
+            },
+            {
+                email: 'zero.browser@example.test',
+                statuses: ['Belum Lulus', 'Belum Dikerjakan'],
+                actions: ['Lanjutkan Latihan', 'Mulai Latihan'],
+                label: 'attempted'
+            },
+            {
+                email: 'student.browser@example.test',
+                statuses: ['Selesai', 'Belum Lulus'],
+                actions: ['Kerjakan Lagi', 'Lanjutkan Latihan'],
+                label: 'completed'
+            },
         ]) {
             await context.clearCookies();
             await loginAccount(page, base, { email: scenario.email, password: 'password123' });

@@ -163,10 +163,18 @@ PYTHON,
                     'caption' => 'Abstract method dan method konkret',
                     'headers' => ['Aspek', 'Abstract method', 'Method konkret'],
                     'rows' => [
-                        ['Tujuan', 'Menetapkan kewajiban implementasi subclass konkret', 'Menyediakan implementasi yang dapat dipakai langsung'],
+                        [
+                            'Tujuan',
+                            'Menetapkan kewajiban implementasi subclass konkret',
+                            'Menyediakan implementasi yang dapat dipakai langsung'
+                        ],
                         ['Penanda', '@abstractmethod', 'Tidak ditandai sebagai abstract method'],
                         ['Contoh', 'baca() pada AlatPantau', 'sumber() pada AlatPantau'],
-                        ['Pemakaian subclass', 'Harus dipenuhi agar subclass menjadi konkret', 'Dapat diwarisi tanpa overriding'],
+                        [
+                            'Pemakaian subclass',
+                            'Harus dipenuhi agar subclass menjadi konkret',
+                            'Dapat diwarisi tanpa overriding'
+                        ],
                     ],
                 ],
             ],

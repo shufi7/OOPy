@@ -13,7 +13,11 @@ const results = { interactions: [], layouts: [], contrast: [], errors: [] };
 const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'msedge', headless: true });
 const assets = process.env.OOPY_ASSET_MANIFEST ? JSON.parse(await readFile(process.env.OOPY_ASSET_MANIFEST, 'utf8')) : {};
 const makeContext = async () => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', acceptDownloads: true });
+    const context = await browser.newContext({
+        viewport: { width: 1440, height: 1000 },
+        reducedMotion: 'reduce',
+        acceptDownloads: true
+    });
     await context.route('**/*', route => {
         const url = route.request().url();
         if (!assets[url]) return route.continue();
@@ -40,7 +44,10 @@ const visit = async (page, path) => {
 const save = async (page, button) => {
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), button.click()]);
 };
-const record = message => { results.interactions.push(message); console.log(`PASS ${message}`); };
+const record = message => {
+    results.interactions.push(message);
+    console.log(`PASS ${message}`);
+};
 const luminance = color => {
     const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
         const channel = value / 255;
@@ -62,7 +69,9 @@ const layout = async (page, name) => {
             for (let index = 0; index < 5; index++) await page.keyboard.press('ArrowRight');
             await page.waitForTimeout(200);
             assert.ok(await region.evaluate(el => el.scrollLeft > 0), `${name}: table keyboard scroll`);
-            await region.evaluate(el => { el.scrollLeft = 0; });
+            await region.evaluate(el => {
+                el.scrollLeft = 0;
+            });
         }
         results.layouts.push({ name, width });
         if (directory && [390, 1440].includes(width)) {
@@ -76,7 +85,12 @@ const layout = async (page, name) => {
             const style = getComputedStyle(el);
             let background = style.backgroundColor;
             for (let node = el.parentElement; background === 'rgba(0, 0, 0, 0)' && node; node = node.parentElement) background = getComputedStyle(node).backgroundColor;
-            return { color: style.color, background, size: parseFloat(style.fontSize), weight: parseInt(style.fontWeight) };
+            return {
+                color: style.color,
+                background,
+                size: parseFloat(style.fontSize),
+                weight: parseInt(style.fontWeight)
+            };
         });
         const ratio = (Math.max(luminance(pair.color), luminance(pair.background)) + .05) / (Math.min(luminance(pair.color), luminance(pair.background)) + .05);
         assert.ok(ratio >= (pair.size >= 24 || pair.size >= 18.667 && pair.weight >= 700 ? 3 : 4.5), `${name}: contrast ${ratio}`);
@@ -133,7 +147,11 @@ try {
         await admin.locator('#display_order').fill(String(number));
         await save(admin, admin.getByRole('button', { name: 'Simpan draft', exact: true }));
         assert.match(await admin.locator('main').innerText(), /Draft/);
-        added.push(code ? { type: 'code_fill', answer: 'return' } : { type: 'multiple_choice', correct: 0, options: ['Benar', 'Salah'] });
+        added.push(code ? { type: 'code_fill', answer: 'return' } : {
+            type: 'multiple_choice',
+            correct: 0,
+            options: ['Benar', 'Salah']
+        });
     }
     await visit(admin, '/admin/questions?quiz_id=1');
     assert.equal(await admin.locator('[data-publication-active="count"]').innerText(), '5');

@@ -6,9 +6,9 @@ use App\Models\Quiz;
 use App\Models\User;
 use App\Services\Admin\LearningReportService;
 use App\Services\Admin\QuestionBankService;
-use App\Services\ChapterQuizScoring;
-use App\Services\ChapterQuizService;
-use App\Services\DashboardProgressService;
+use App\Services\Learning\ChapterQuizScoring;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\DashboardProgressService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -146,7 +146,13 @@ class DynamicQuizTest extends QuizTestCase
         $original = $quiz->questions->pluck('id')->all();
         $drafts = $this->drafts($quiz, 31);
         $version = app(QuestionBankService::class)->packageVersion($quiz->questions);
-        foreach ([[], $drafts->pluck('id')->all(), [$drafts[0]->id, $drafts[0]->id], [$this->quiz('kelas-dan-objek')->questions[0]->id], [999999]] as $ids) {
+        foreach ([
+            [],
+            $drafts->pluck('id')->all(),
+            [$drafts[0]->id, $drafts[0]->id],
+            [$this->quiz('kelas-dan-objek')->questions[0]->id],
+            [999999]
+        ] as $ids) {
             $response = $this->publish($quiz, $ids)->assertUnprocessable();
             $this->assertNotEmpty($response->json('errors'));
             $this->assertSame($original, $quiz->fresh()->questions->pluck('id')->all());
@@ -230,11 +236,20 @@ class DynamicQuizTest extends QuizTestCase
         $duplicate['answers'][1]['question_id'] = $duplicate['answers'][0]['question_id'];
         $foreign = $payload;
         $foreign['answers'][0]['question_id'] = $this->quiz('kelas-dan-objek')->questions[0]->id;
-        foreach ([['answers' => array_slice($payload['answers'], 0, 5)], $duplicate, $foreign, $payload + ['score' => 100]] as $invalid) {
+        foreach ([
+            ['answers' => array_slice($payload['answers'], 0, 5)],
+            $duplicate,
+            $foreign,
+            $payload + ['score' => 100]
+        ] as $invalid) {
             $this->postJson($attempt['submit_url'], $invalid)->assertUnprocessable();
         }
         $this->assertDatabaseCount('quiz_answers', 0);
-        $this->assertDatabaseHas('quiz_attempts', ['id' => $attempt['attempt_id'], 'score' => null, 'status' => 'in_progress']);
+        $this->assertDatabaseHas('quiz_attempts', [
+            'id' => $attempt['attempt_id'],
+            'score' => null,
+            'status' => 'in_progress'
+        ]);
         $this->postJson($attempt['submit_url'], $payload)->assertOk()->assertJsonPath('result.score', 100);
     }
 
@@ -247,8 +262,12 @@ class DynamicQuizTest extends QuizTestCase
         $this->postJson($this->start()['submit_url'], $this->answers($quiz->fresh('questions'), 1))->assertOk()
             ->assertJsonPath('result.score', 100)->assertJsonPath('result.total_questions', 1);
         $essay = app(QuestionBankService::class)->save([
-            'quiz_id' => $quiz->id, 'question_type' => 'essay', 'question_text' => 'Uraian tidak untuk BAB',
-            'options' => null, 'correct_answer' => null, 'display_order' => 3,
+            'quiz_id' => $quiz->id,
+            'question_type' => 'essay',
+            'question_text' => 'Uraian tidak untuk BAB',
+            'options' => null,
+            'correct_answer' => null,
+            'display_order' => 3,
         ]);
         $this->publish($quiz, [$essay->id])->assertUnprocessable()->assertJsonValidationErrors('question_ids');
         $this->assertSame([$code->id], $quiz->fresh()->questions->pluck('id')->all());

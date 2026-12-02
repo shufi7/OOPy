@@ -31,13 +31,13 @@ filename yang tercantum dalam registry, bukan path dari URL pengguna.
 - `resources/materi/evaluasi-akhir.php`: bank 20 soal (10 PG, 5 isian, 5 uraian),
   jawaban objektif dan pertanyaan uraian.
 - `config/evaluasi.php`: durasi, ambang objektif, key dan versi storage.
-- `app/Http/Controllers/EvaluasiAkhirController.php`: tiga halaman BAB 7;
+- `app/Http/Controllers/Evaluation/EvaluasiAkhirController.php`: tiga halaman BAB 7;
   route spesifik didefinisikan sebelum route materi dinamis.
 - `resources/views/evaluasi/`: layout OOPy bersama, aturan/riwayat, ujian, hasil
   dan hasil evaluasi.
 - `public/js/evaluasi/`: model/penilaian, storage, ticker dan interaksi halaman.
 - `public/css/oopy/evaluasi/evaluasi.css`: gaya khusus `.oopy-final-exam`.
-- `app/Http/Controllers/MateriController.php`: `index()` untuk daftar dan `show()`
+- `app/Http/Controllers/Learning/MateriController.php`: `index()` untuk daftar dan `show()`
   untuk detail yang terdaftar; akun login membaca soal/progres kuis dari database.
 - `resources/views/materi/show.blade.php`: breadcrumb, header, konten BAB,
   kuis dan satu navigasi dinamis antar-BAB beserta tautan kembali ke daftar materi.
@@ -419,7 +419,7 @@ tengah ekspresi. Enter, validasi jawaban kosong, passing 80% dan progres terbaik
 database memakai penilaian Laravel; localStorage tidak digunakan untuk kuis resmi.
 
 Verifikasi isian inline BAB 1–6 pada 8 Oktober 2026: `php artisan test --compact`
-lulus (33 tes, 1173 assertions), 19 tes Node lulus, serta `quiz.mjs`, `visual.mjs`
+lulus (33 tes, 1173 assertions), 19 tes Node lulus, serta `quiz.mjs`, `public-pages-visual.mjs`
 dan `material.mjs` lulus di Edge headless. Dua isian tiap BAB diuji pada
 320/390/768/1024/1440px, termasuk posisi kotak, indentasi/source, keyboard/Enter,
 retensi dan pengubahan jawaban, jawaban kosong/spasi, nilai 0–100, gate 80%,
@@ -513,7 +513,7 @@ yang dibuka dan seluruh submenu turut diperiksa tanpa horizontal overflow pada
 320/390/768/1024/1440px.
 `LiveCodeTest` memeriksa starter BAB 1–6, heading kontekstual, aset sekali,
 dan seluruh kontrak komponen sebelumnya.
-`tests/browser/chapters.mjs` menyimpan kontrak eksplisit keenam BAB dan fixture
+`tests/browser/chapter-fixtures.mjs` menyimpan kontrak eksplisit keenam BAB dan fixture
 solusi BAB 4/5/6 yang digunakan bersama oleh test browser dan checker lokal.
 `node --test tests/js/*.test.js` juga menjalankan checker Python dari file materi
 terhadap starter, solusi salah dan alternatif benar. PHP dan Python perlu tersedia
@@ -533,7 +533,7 @@ node tests/browser/material.mjs
 node tests/browser/material.mjs --sidebar-only
 node tests/browser/quiz.mjs
 node tests/browser/live-code.mjs
-node tests/browser/visual.mjs
+node tests/browser/public-pages-visual.mjs
 ```
 
 Atur `OOPY_BROWSER=chrome` jika menggunakan Chrome dan `OOPY_BASE_URL` jika alamat
@@ -598,7 +598,7 @@ merupakan BAB terakhir. Hasil implementasi BAB 6 dicatat sesudah riwayat ini.
 | `node tests/browser/material.mjs --sidebar-only` | Lulus: 5 BAB × 5 viewport, collapse manual, Enter/Space, scroll/resize, deep link, Back/Forward, anchor dan aria-current. |
 | `node tests/browser/quiz.mjs` | Lulus: lima kuis, nilai 0/20/40/60/80/100, refresh/retry/skor lebih rendah, storage kosong/rusak/tidak tersedia pada semua BAB; BAB 5 tanpa CTA ke BAB 6. |
 | `node tests/browser/live-code.mjs` | Lulus: regresi engine/demo dan BAB 4/5 melalui Monaco/Pyodide asli, starter/salah/benar/alternatif, output/feedback/progres/Reset, satu worker/loader. |
-| `node tests/browser/visual.mjs` | Lulus: 8 halaman, BAB 1–5, Prism/fallback, kuis campuran, pembacaan tanpa JS dan layout 320/390/768/1024/1440px. |
+| `node tests/browser/public-pages-visual.mjs` | Lulus: 8 halaman, BAB 1–5, Prism/fallback, kuis campuran, pembacaan tanpa JS dan layout 320/390/768/1024/1440px. |
 | `php vendor/bin/pint --test --dirty` | Lulus setelah normalisasi line ending file polimorfisme. |
 | `git diff --check` | Lulus. |
 
@@ -629,7 +629,7 @@ BAB terakhir pada eksekusi tersebut; hasil BAB 7 dicatat pada bagian berikutnya.
 | `node tests/browser/material.mjs --sidebar-only` | Lulus: 6 BAB × 5 viewport, collapse mouse/Enter/Space, scroll/resize, deep link, Back/Forward, anchor dan aria-current. |
 | `node tests/browser/quiz.mjs` | Lulus: keenam kuis, 3 PG + 2 isian, nilai 0/20/40/60/80/100, jawaban kosong/spasi, retry, refresh, skor lebih rendah, storage kosong/rusak/tidak tersedia. |
 | `node tests/browser/live-code.mjs` | Lulus: regresi engine dan BAB 4/5/6 melalui Monaco/Pyodide asli, Run/Submit/Reset, output, feedback, progres, solusi alternatif, satu worker/loader. Eksperimen TypeError BAB 6 diuji saat Run dan Submit sebelum memulihkan solusi. |
-| `node tests/browser/visual.mjs` | Lulus: 9 halaman dan seluruh enam BAB; contoh Python utama/tambahan dengan Prism, fallback saat Prism diblokir, pembacaan tanpa JavaScript, kuis dan responsivitas. |
+| `node tests/browser/public-pages-visual.mjs` | Lulus: 9 halaman dan seluruh enam BAB; contoh Python utama/tambahan dengan Prism, fallback saat Prism diblokir, pembacaan tanpa JavaScript, kuis dan responsivitas. |
 | `node --check public/js/oopy-material.js` | Lulus. |
 | `node --check public/js/oopy-quiz.js` | Lulus. |
 | `php vendor/bin/pint --test --dirty` | Lulus. |
@@ -777,10 +777,10 @@ Gunakan server/dependensi browser yang telah dijelaskan di atas, kemudian:
 ```powershell
 php artisan test
 node --test tests/js/*.test.js
-node tests/browser/evaluasi.mjs
+node tests/browser/final-exam.mjs
 node tests/browser/material.mjs
 node tests/browser/quiz.mjs
-node tests/browser/visual.mjs
+node tests/browser/public-pages-visual.mjs
 Get-ChildItem public/js/evaluasi/*.js | ForEach-Object { node --check $_.FullName }
 php vendor/bin/pint --test --dirty
 git diff --check
@@ -800,10 +800,10 @@ dihapus sesuai permintaan; verifikasi perubahan tersebut dicatat sesudah riwayat
 | --- | --- |
 | `php artisan test` | Lulus: 33 tes, 1152 assertions, termasuk regresi BAB 1–6. |
 | `node --test tests/js/*.test.js` | Lulus: 19 tes (9 logika evaluasi, 10 regresi runtime/checker/contoh materi). |
-| `node tests/browser/evaluasi.mjs` | Lulus: konfirmasi/timer, 20 nomor, PG/isian/uraian, flag, refresh/resume, hasil 66,67/73,33, cooldown, expiry saat ujian/aturan, Submit ganda, review aman, storage rusak/ditolak, retry write dan mini project asli. |
+| `node tests/browser/final-exam.mjs` | Lulus: konfirmasi/timer, 20 nomor, PG/isian/uraian, flag, refresh/resume, hasil 66,67/73,33, cooldown, expiry saat ujian/aturan, Submit ganda, review aman, storage rusak/ditolak, retry write dan mini project asli. |
 | `node tests/browser/material.mjs` | Lulus: BAB 1–6 dan gate BAB 6 → BAB 7, kembali melalui Previous, sidebar dan latihan existing. |
 | `node tests/browser/quiz.mjs` | Lulus: keenam kuis lima soal, passing 80%, retry/refresh/storage dan Next BAB 6 menuju evaluasi. |
-| `node tests/browser/visual.mjs` | Lulus: 13 halaman (9 existing + 4 evaluasi), Prism/fallback/no-JS dan responsivitas. |
+| `node tests/browser/public-pages-visual.mjs` | Lulus: 13 halaman (9 existing + 4 evaluasi), Prism/fallback/no-JS dan responsivitas. |
 | `node --check public/js/evaluasi/*.js` (tiap file), `oopy-material.js`, `oopy-quiz.js` | Lulus. |
 | `php vendor/bin/pint --test --dirty` serta pemeriksaan empat file PHP baru | Lulus. |
 | `git diff --check` | Lulus. |
@@ -838,8 +838,8 @@ mengunci tombol Ulangi Evaluasi.
 | --- | --- |
 | `php artisan test --compact` | 33 tes lulus, 1143 assertions. |
 | `node --test tests/js/*.test.js` | 19 tes lulus, termasuk kompatibilitas sesi/riwayat lama tanpa jeda. |
-| `node tests/browser/evaluasi.mjs` | Lulus: ulang langsung setelah gagal/expiry dan riwayat lama, kelima input inline pada lima viewport, highlighting, autosave/refresh, penilaian, storage error/recovery, serta 404 mini project. |
-| `node tests/browser/visual.mjs` | Lulus: 12 halaman existing/evaluasi, Prism/fallback, keenam kuis dan lima viewport. |
+| `node tests/browser/final-exam.mjs` | Lulus: ulang langsung setelah gagal/expiry dan riwayat lama, kelima input inline pada lima viewport, highlighting, autosave/refresh, penilaian, storage error/recovery, serta 404 mini project. |
+| `node tests/browser/public-pages-visual.mjs` | Lulus: 12 halaman existing/evaluasi, Prism/fallback, keenam kuis dan lima viewport. |
 | Sintaks JS evaluasi, Pint `--test --dirty`/file PHP terkait, `git diff --check` | Lulus. |
 
 Browser menggunakan Edge headless dengan aset CDN existing. Tidak ada page error

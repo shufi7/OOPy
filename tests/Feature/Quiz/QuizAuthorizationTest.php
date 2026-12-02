@@ -38,7 +38,15 @@ class QuizAuthorizationTest extends QuizTestCase
         $user = User::factory()->create();
         $this->actingAs($user);
         $attempt = $this->start();
-        foreach (['score' => 100, 'passed' => true, 'is_correct' => true, 'best_score' => 100, 'correct_count' => 5, 'user_id' => 999, 'role' => 'admin'] as $key => $value) {
+        foreach ([
+            'score' => 100,
+            'passed' => true,
+            'is_correct' => true,
+            'best_score' => 100,
+            'correct_count' => 5,
+            'user_id' => 999,
+            'role' => 'admin'
+        ] as $key => $value) {
             $this->postJson($attempt['submit_url'], $this->answers($this->quiz(), 0) + [$key => $value])
                 ->assertUnprocessable()->assertJsonValidationErrors($key);
         }
@@ -99,7 +107,14 @@ class QuizAuthorizationTest extends QuizTestCase
     private function assertNoKeys(array $data): void
     {
         foreach ($data as $key => $value) {
-            $this->assertNotContains($key, ['correct', 'correct_answer', 'answer', 'answers', 'is_correct', 'explanation']);
+            $this->assertNotContains($key, [
+                'correct',
+                'correct_answer',
+                'answer',
+                'answers',
+                'is_correct',
+                'explanation'
+            ]);
             if (is_array($value)) {
                 $this->assertNoKeys($value);
             }

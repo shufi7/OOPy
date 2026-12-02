@@ -94,18 +94,18 @@ Migration diuji pada salinan SQLite sebelum upgrade. Jumlah baris dan hash dari 
 
 **File baru**
 
-- `app/Http/Controllers/Auth/GoogleCertificatePasswordController.php` dan `app/Http/Controllers/CertificateIdentityController.php`
+- `app/Http/Controllers/Auth/GoogleCertificatePasswordController.php` dan `app/Http/Controllers/Certification/CertificateIdentityController.php`
 - `app/Models/CertificateIdentity.php`
-- `app/Services/CertificateIdentityService.php` dan `app/Services/CertificateTranscriptService.php`
+- `app/Services/Certification/CertificateIdentityService.php` dan `app/Services/Certification/CertificateTranscriptService.php`
 - `database/migrations/2026_11_24_000001_add_certificate_identity_and_transcript.php`
 - `resources/views/certification/partials/identity.blade.php`, `transcript-summary.blade.php`, dan `transcript-table.blade.php`
 - `tests/Feature/CertificateIdentityTest.php`
 
 **File yang diperbarui**
 
-- Controller `Auth/GoogleLoginController.php`, `CertificationController.php`, dan `MidtransPaymentController.php` di `app/Http/Controllers/`
+- Controller `Auth/GoogleLoginController.php`, `Certification/CertificationController.php`, dan `Certification/MidtransPaymentController.php` di `app/Http/Controllers/`
 - Model `Certificate.php` dan `CertificatePaymentAttempt.php` di `app/Models/`
-- Service `CertificateEligibilityService.php`, `CertificateIssuanceService.php`, `MidtransGateway.php`, dan `MidtransPaymentService.php` di `app/Services/`
+- Service `CertificateEligibilityService.php`, `CertificateIssuanceService.php`, `MidtransGateway.php`, dan `MidtransPaymentService.php` di `app/Services/Certification/`
 - `bootstrap/app.php`, `routes/certification.php`, `routes/payments.php`, dan `routes/web.php`
 - View `index.blade.php`, `layout.blade.php`, `pdf.blade.php`, `partials/payment-form.blade.php`, dan `partials/preview.blade.php` di `resources/views/certification/`
 - `public/css/oopy/certification.css` dan `public/js/oopy-certification.js`
@@ -123,7 +123,7 @@ Tanggal implementasi dan QA: 20 November 2026, WITA. Snapshot awal lokal: `e1736
 
 Modul memakai autentikasi/session Laravel existing. `CertificateEligibilityService` membaca `DashboardProgressService`, `ChapterQuizScoring`, `CodingProgressService`, dan catatan `FinalExamAttempt`. Tidak ada jalur penilaian baru. Route web tetap memakai CSRF, auth, dan throttle existing. Navbar dan layout Blade digunakan bersama halaman lain; CSS sertifikasi hanya dimuat pada halaman modul.
 
-Audit mencakup model User/Chapter/Material/UserProgress/QuizAttempt/ExerciseSubmission/FinalExamAttempt, service progres dan penilaian, migration/FK, layout/navbar, `Admin/UserDeletionService`, suite PHPUnit/JavaScript, serta harness Playwright. Acuan desain: `DESIGN.md`, `MASTER_UX_IMPROVEMENT_PLAN.md`, laporan Dashboard 19 November, audit multi-file, dan audit akademis Evaluasi Akhir 13 November 2026.
+Audit mencakup model User/Chapter/Material/UserProgress/QuizAttempt/ExerciseSubmission/FinalExamAttempt, service progres dan penilaian, migration/FK, layout/navbar, `Admin/UserDeletionService`, suite PHPUnit/JavaScript, serta harness Playwright. Acuan desain: `DESIGN.md`, `ux-improvement-plan.md`, laporan Dashboard 19 November, audit multi-file, dan audit akademis Evaluasi Akhir 13 November 2026.
 
 Working tree awal bersih. Baseline aktual sebelum integrasi: **205 tes PHP lulus, 54 gagal**, **24 tes JavaScript lulus**, `composer validate` lulus. Angka pada README lama bukan baseline sesi ini. Tes existing banyak mengasumsikan lima soal per kuis dan total 50 soal, sementara katalog saat ini berbeda. Satu tes Dashboard juga memiliki sensitivitas timestamp fixture. Tidak ada soal, rubrik, atau nilai yang diubah untuk meluluskan tes tersebut.
 
@@ -306,10 +306,10 @@ Implementasi ini tidak memproses pembayaran nyata. Integrasi kelak harus memakai
 
 File baru:
 
-- `app/Http/Controllers/CertificationController.php`
+- `app/Http/Controllers/Certification/CertificationController.php`
 - `app/Http/Middleware/CertificateNoStore.php`
 - `app/Models/Certificate.php`, `app/Models/CertificateOrder.php`
-- `app/Services/CertificateEligibilityService.php`, `CertificateIssuanceService.php`, `CertificatePdfService.php`
+- `app/Services/Certification/CertificateEligibilityService.php`, `CertificateIssuanceService.php`, `CertificatePdfService.php`
 - `database/migrations/2026_11_20_000001_create_certification_tables.php`
 - `routes/certification.php`
 - `public/css/oopy/certification.css`, `public/js/oopy-certification.js`

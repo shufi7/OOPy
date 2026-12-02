@@ -107,8 +107,16 @@ OUTPUT,
                     'caption' => 'Kelompok operator Python',
                     'headers' => ['Kelompok', 'Operator', 'Contoh dan makna'],
                     'rows' => [
-                        ['Aritmatika', ['code' => '+ - * / // % **'], 'Penjumlahan, pengurangan, perkalian, pembagian, pembagian bulat, sisa bagi, pangkat.'],
-                        ['Perbandingan', ['code' => '== != > < >= <='], 'Memeriksa kesamaan, perbedaan, atau urutan nilai.'],
+                        [
+                            'Aritmatika',
+                            ['code' => '+ - * / // % **'],
+                            'Penjumlahan, pengurangan, perkalian, pembagian, pembagian bulat, sisa bagi, pangkat.'
+                        ],
+                        [
+                            'Perbandingan',
+                            ['code' => '== != > < >= <='],
+                            'Memeriksa kesamaan, perbedaan, atau urutan nilai.'
+                        ],
                         ['Logika', ['code' => 'and or not'], 'Menggabungkan atau membalik kondisi True/False.'],
                     ],
                 ],
@@ -421,9 +429,17 @@ PYTHON,
                     'caption' => 'Perbandingan sederhana prosedural dan OOP',
                     'headers' => ['Aspek', 'Prosedural', 'OOP'],
                     'rows' => [
-                        ['Organisasi', 'Data dan fungsi dikelola secara terpisah.', 'Data dan perilaku terkait dikelompokkan dalam object.'],
+                        [
+                            'Organisasi',
+                            'Data dan fungsi dikelola secara terpisah.',
+                            'Data dan perilaku terkait dikelompokkan dalam object.'
+                        ],
                         ['Pemanggilan', 'status_air(tinggi_air)', 'lokasi.status_air()'],
-                        ['Kegunaan', 'Sederhana untuk tugas atau proses yang tidak rumit.', 'Membantu memodelkan entitas dan tanggung jawab terkait.'],
+                        [
+                            'Kegunaan',
+                            'Sederhana untuk tugas atau proses yang tidak rumit.',
+                            'Membantu memodelkan entitas dan tanggung jawab terkait.'
+                        ],
                     ],
                 ],
             ],
@@ -525,7 +541,12 @@ PYTHON,
         [
             'type' => 'multiple_choice',
             'question' => 'Manakah pernyataan yang benar tentang = dan == dalam Python?',
-            'options' => ['Keduanya digunakan untuk penugasan.', '= untuk perbandingan, == untuk penugasan.', '= untuk penugasan, == untuk membandingkan kesamaan.', 'Keduanya selalu menghasilkan bool.'],
+            'options' => [
+                'Keduanya digunakan untuk penugasan.',
+                '= untuk perbandingan, == untuk penugasan.',
+                '= untuk penugasan, == untuk membandingkan kesamaan.',
+                'Keduanya selalu menghasilkan bool.'
+            ],
             'correct' => 2,
             'explanation' => '= menugaskan nilai, sedangkan == membandingkan apakah dua nilai sama.',
         ],
@@ -553,7 +574,12 @@ PYTHON,
         [
             'type' => 'multiple_choice',
             'question' => 'Mengapa OOP dapat membantu mengelola program dengan banyak lokasi pemantauan?',
-            'options' => ['Karena OOP melarang semua fungsi biasa.', 'Karena OOP menyatukan data dan perilaku yang terkait dalam object.', 'Karena OOP menghilangkan kebutuhan variabel.', 'Karena satu program OOP hanya boleh memiliki satu object.'],
+            'options' => [
+                'Karena OOP melarang semua fungsi biasa.',
+                'Karena OOP menyatukan data dan perilaku yang terkait dalam object.',
+                'Karena OOP menghilangkan kebutuhan variabel.',
+                'Karena satu program OOP hanya boleh memiliki satu object.'
+            ],
             'correct' => 1,
             'explanation' => 'OOP membantu mengorganisasi state dan behavior yang berkaitan di dalam object.',
         ],

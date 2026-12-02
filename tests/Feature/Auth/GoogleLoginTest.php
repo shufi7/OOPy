@@ -22,17 +22,27 @@ class GoogleLoginTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.google.client_id' => 'test-client', 'services.google.client_secret' => 'test-secret',
-            'services.google.redirect' => 'http://localhost/auth/google/callback']);
+        config([
+            'services.google.client_id' => 'test-client',
+            'services.google.client_secret' => 'test-secret',
+            'services.google.redirect' => 'http://localhost/auth/google/callback'
+        ]);
     }
 
     private function google(array $profile = [], int $status = 200): void
     {
         $this->requests = [];
         $handler = HandlerStack::create(new MockHandler([
-            new Response($status, [], json_encode(['access_token' => 'private-access-token', 'expires_in' => 3600, 'token_type' => 'Bearer'])),
+            new Response($status, [], json_encode([
+                'access_token' => 'private-access-token',
+                'expires_in' => 3600,
+                'token_type' => 'Bearer'
+            ])),
             new Response(200, [], json_encode(array_replace([
-                'sub' => 'google-subject', 'email' => 'student@gmail.com', 'email_verified' => true, 'name' => 'Pelajar Google',
+                'sub' => 'google-subject',
+                'email' => 'student@gmail.com',
+                'email_verified' => true,
+                'name' => 'Pelajar Google',
             ], $profile))),
         ]));
         $handler->push(Middleware::history($this->requests));
@@ -83,7 +93,12 @@ class GoogleLoginTest extends TestCase
     public function test_cancelled_and_malformed_callbacks_do_not_create_an_account(): void
     {
         $this->google();
-        foreach ([['error' => 'access_denied'], ['code' => null], ['state' => ['invalid']], ['code' => ['invalid']]] as $extra) {
+        foreach ([
+            ['error' => 'access_denied'],
+            ['code' => null],
+            ['state' => ['invalid']],
+            ['code' => ['invalid']]
+        ] as $extra) {
             $this->googleCallback($extra)->assertRedirect('/login')->assertSessionHasErrors('google');
         }
         $this->assertSame([], $this->requests);
@@ -138,7 +153,12 @@ class GoogleLoginTest extends TestCase
 
     public function test_unverified_and_incomplete_profiles_are_rejected(): void
     {
-        foreach ([['email_verified' => false], ['email_verified' => 'true'], ['sub' => null], ['email' => 'invalid']] as $profile) {
+        foreach ([
+            ['email_verified' => false],
+            ['email_verified' => 'true'],
+            ['sub' => null],
+            ['email' => 'invalid']
+        ] as $profile) {
             $this->google($profile);
             $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('google');
             $this->assertGuest();
@@ -148,7 +168,11 @@ class GoogleLoginTest extends TestCase
 
     public function test_existing_admin_conflicting_identity_and_third_party_email_cannot_be_auto_linked(): void
     {
-        foreach ([['role' => 'admin'], ['google_id' => 'another-subject'], ['email' => 'student@example.test']] as $attributes) {
+        foreach ([
+            ['role' => 'admin'],
+            ['google_id' => 'another-subject'],
+            ['email' => 'student@example.test']
+        ] as $attributes) {
             $user = User::factory()->create(['email' => $attributes['email'] ?? 'student@gmail.com']);
             $user->forceFill($attributes)->save();
             $this->google(['email' => $user->email]);

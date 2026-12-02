@@ -18,8 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['role' => EnsureUserHasRole::class]);
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureUserHasRole::class);
         // Preserve Python source snapshots and the quiz engine's exact comparisons.
-        $middleware->trimStrings(except: ['answers.*.answer', 'files.*', 'code_snippet', 'correct_answer', 'sections.*.code', 'sections.*.output',
-            'participant_name', 'confirmed_name']);
+        $middleware->trimStrings(except: [
+            'answers.*.answer',
+            'files.*',
+            'code_snippet',
+            'correct_answer',
+            'sections.*.code',
+            'sections.*.output',
+            'participant_name',
+            'confirmed_name'
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

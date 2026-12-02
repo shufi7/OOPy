@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Exercise;
 use App\Models\ExerciseSubmission;
 use App\Models\User;
-use App\Services\CodingExerciseCatalog;
+use App\Services\Coding\CodingExerciseCatalog;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -20,8 +20,11 @@ class CodingTest extends TestCase
     {
         parent::setUp();
         // Use only an isolated in-memory DB; never reset the application database.
-        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
-            'database.connections.sqlite.url' => null]);
+        config([
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => ':memory:',
+            'database.connections.sqlite.url' => null
+        ]);
         DB::purge('sqlite');
         $this->assertSame(':memory:', DB::connection()->getDatabaseName());
         $this->artisan('migrate', ['--database' => 'sqlite', '--force' => true])->assertExitCode(0);
@@ -46,10 +49,20 @@ class CodingTest extends TestCase
     {
         $catalog = require resource_path('coding/exercises.php');
 
-        return ['version' => 2, 'exercise_key' => $catalog[$slug]['key'], 'status' => 'graded', 'output' => 'Output resmi',
-            'checks' => array_map(fn ($id) => ['id' => $id, 'label' => $id, 'required' => $id !== 'presentation',
-                'weight' => $id === 'presentation' ? 10 : 15, 'passed' => $passed,
-                'feedback' => $passed ? 'Sudah sesuai.' : 'Perbaiki '.$id.'.'], [...$catalog[$slug]['core_checks'], 'presentation'])];
+        return [
+            'version' => 2,
+            'exercise_key' => $catalog[$slug]['key'],
+            'status' => 'graded',
+            'output' => 'Output resmi',
+            'checks' => array_map(fn ($id) => [
+                'id' => $id,
+                'label' => $id,
+                'required' => $id !== 'presentation',
+                'weight' => $id === 'presentation' ? 10 : 15,
+                'passed' => $passed,
+                'feedback' => $passed ? 'Sudah sesuai.' : 'Perbaiki '.$id.'.'
+            ], [...$catalog[$slug]['core_checks'], 'presentation'])
+        ];
     }
 
     public function test_public_catalog_navbar_and_both_exercises_reuse_live_code(): void
@@ -82,8 +95,14 @@ class CodingTest extends TestCase
     {
         foreach (['latihan-1', 'latihan-2'] as $slug) {
             $this->get('/coding/'.$slug)->assertOk()->assertSeeInOrder([
-                'Aktivitas Live Coding', 'Soal Latihan', 'Deskripsi Soal', 'Instruksi Pengerjaan',
-                'Ketentuan Program', 'Contoh Output', 'Kriteria Keberhasilan', 'Editor Python',
+                'Aktivitas Live Coding',
+                'Soal Latihan',
+                'Deskripsi Soal',
+                'Instruksi Pengerjaan',
+                'Ketentuan Program',
+                'Contoh Output',
+                'Kriteria Keberhasilan',
+                'Editor Python',
             ])->assertDontSee('TODO')->assertDontSee('AKTIVITAS LIVE CODING');
             $record = Exercise::where('exercise_key', app(CodingExerciseCatalog::class)->find($slug)['key'])->sole();
             $this->assertSame('', $record->starter_code);
@@ -178,7 +197,14 @@ class CodingTest extends TestCase
     public function test_forged_identity_and_grading_fields_are_rejected(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->postJson('/coding/latihan-1/submit', $this->payload() + ['passed' => true, 'score' => 100, 'user_id' => 99, 'role' => 'admin', 'status' => 'passed', 'exercise_id' => 1])
+        $this->postJson('/coding/latihan-1/submit', $this->payload() + [
+            'passed' => true,
+            'score' => 100,
+            'user_id' => 99,
+            'role' => 'admin',
+            'status' => 'passed',
+            'exercise_id' => 1
+        ])
             ->assertUnprocessable()->assertJsonValidationErrors(['passed', 'score', 'user_id', 'role', 'status', 'exercise_id']);
         Http::assertNothingSent();
         $this->assertDatabaseCount('exercise_submissions', 0);
@@ -187,7 +213,14 @@ class CodingTest extends TestCase
     public function test_file_validation_rejects_paths_extra_files_empty_and_oversized_code(): void
     {
         $this->actingAs(User::factory()->create());
-        foreach ([[], ['../main.py' => 'pass'], ['main.py' => []], ['main.py' => ''], ['main.py' => str_repeat('a', 30001)], ['main.py' => 'pass', 'other.py' => 'pass']] as $files) {
+        foreach ([
+            [],
+            ['../main.py' => 'pass'],
+            ['main.py' => []],
+            ['main.py' => ''],
+            ['main.py' => str_repeat('a', 30001)],
+            ['main.py' => 'pass', 'other.py' => 'pass']
+        ] as $files) {
             $this->postJson('/coding/latihan-1/submit', ['files' => $files])->assertUnprocessable();
         }
         Http::assertNothingSent();
@@ -198,8 +231,14 @@ class CodingTest extends TestCase
     {
         $report = $this->report();
         $report['status'] = 'error';
-        $report['checks'] = [['id' => 'execution', 'label' => 'Eksekusi program', 'required' => true,
-            'weight' => 0, 'passed' => false, 'feedback' => 'ZeroDivisionError']];
+        $report['checks'] = [[
+            'id' => 'execution',
+            'label' => 'Eksekusi program',
+            'required' => true,
+            'weight' => 0,
+            'passed' => false,
+            'feedback' => 'ZeroDivisionError'
+        ]];
         Http::fake(['grader.test/grade' => Http::response($report)]);
         $this->actingAs(User::factory()->create())->postJson('/coding/latihan-1/submit', $this->payload())
             ->assertOk()->assertJsonPath('status', 'error')->assertJsonPath('score', 0)->assertJsonPath('completed', false);

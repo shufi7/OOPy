@@ -41,7 +41,7 @@
 <body>
 @php
     $transcript = $certificate->transcript_snapshot;
-    $archivedCaptureDate = \App\Services\CertificateTranscriptService::archivedCaptureDate($transcript);
+    $archivedCaptureDate = \App\Services\Certification\CertificateTranscriptService::archivedCaptureDate($transcript);
     $completionDate = $certificate->completed_at->copy()->timezone('Asia/Makassar')->locale('id')->translatedFormat('j F Y');
     $issueDate = $certificate->issued_at->copy()->timezone('Asia/Makassar')->locale('id')->translatedFormat('j F Y');
     $participantName = $certificate->currentParticipantName();
@@ -95,7 +95,7 @@
                     <td>BAB diselesaikan<strong>{{ implode(' / ', $transcript['summary']['chapters']) }}</strong></td>
                     <td>Kuis lulus<strong>{{ implode(' / ', $transcript['summary']['quizzes']) }}</strong></td>
                     <td>Latihan coding lulus<strong>{{ implode(' / ', $transcript['summary']['coding']) }}</strong></td>
-                    <td>Nilai Evaluasi Akhir<strong>{{ \App\Services\CertificateTranscriptService::score($transcript['summary']['final_score']) }}</strong></td>
+                    <td>Nilai Evaluasi Akhir<strong>{{ \App\Services\Certification\CertificateTranscriptService::score($transcript['summary']['final_score']) }}</strong></td>
                     <td>{{ $archivedCaptureDate ? 'Status saat pencatatan' : 'Status kelulusan' }}<strong>{{ $transcript['summary']['graduation'] }}</strong></td>
                 </tr>
             </table>

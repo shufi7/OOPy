@@ -81,7 +81,12 @@ class LogoutTest extends TestCase
         foreach (['user', 'admin'] as $role) {
             $user = User::factory()->create(['role' => $role]);
             $this->actingAs($user);
-            foreach (['/', '/dashboard', '/materi/dasar-pemrograman-oop', ...($role === 'admin' ? ['/admin'] : [])] as $path) {
+            foreach ([
+                '/',
+                '/dashboard',
+                '/materi/dasar-pemrograman-oop',
+                ...($role === 'admin' ? ['/admin'] : [])
+            ] as $path) {
                 $response = $this->get($path)->assertOk();
                 $this->assertSame(1, substr_count($response->getContent(), 'id="oopy-logout-dialog"'));
                 $response->assertSee('Yakin ingin keluar dari OOPy?')

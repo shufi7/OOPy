@@ -10,7 +10,11 @@ const directory = process.env.OOPY_SCREENSHOT_DIR;
 const results = { layouts: [], colors: [], interactions: [], errors: [] };
 if (directory) await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'msedge', headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', acceptDownloads: true });
+const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: 'reduce',
+    acceptDownloads: true
+});
 if (process.env.OOPY_ASSET_MANIFEST) {
     const assets = JSON.parse(await readFile(process.env.OOPY_ASSET_MANIFEST, 'utf8'));
     await context.route('**/*', route => {
@@ -38,7 +42,10 @@ const login = async email => {
     await page.locator('#password').fill('password123');
     await Promise.all([page.waitForURL(url => url.pathname !== '/login'), page.locator('button[type="submit"]').click()]);
 };
-const record = text => { results.interactions.push(text); console.log(`PASS ${text}`); };
+const record = text => {
+    results.interactions.push(text);
+    console.log(`PASS ${text}`);
+};
 const luminance = color => {
     const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => {
         v /= 255;
@@ -47,13 +54,28 @@ const luminance = color => {
     return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
 };
 const colors = async () => {
-    for (const selector of ['.admin-coding-status', '.admin-status-badge', '.admin-scores-status', '.admin-metrics dt', '.admin-metrics dd', '.admin-coding-history td', '.admin-coding-history th', '.admin-filters label']) {
+    for (const selector of [
+        '.admin-coding-status',
+        '.admin-status-badge',
+        '.admin-scores-status',
+        '.admin-metrics dt',
+        '.admin-metrics dd',
+        '.admin-coding-history td',
+        '.admin-coding-history th',
+        '.admin-filters label'
+    ]) {
         for (const element of await page.locator(selector).all()) {
             const pair = await element.evaluate(el => {
                 const style = getComputedStyle(el);
                 let background = style.backgroundColor;
                 for (let node = el.parentElement; background === 'rgba(0, 0, 0, 0)' && node; node = node.parentElement) background = getComputedStyle(node).backgroundColor;
-                return { text: el.textContent.trim(), color: style.color, background, size: parseFloat(style.fontSize), weight: parseInt(style.fontWeight) };
+                return {
+                    text: el.textContent.trim(),
+                    color: style.color,
+                    background,
+                    size: parseFloat(style.fontSize),
+                    weight: parseInt(style.fontWeight)
+                };
             });
             const ratio = (Math.max(luminance(pair.color), luminance(pair.background)) + .05) / (Math.min(luminance(pair.color), luminance(pair.background)) + .05);
             const minimum = pair.size >= 24 || (pair.size >= 18.667 && pair.weight >= 700) ? 3 : 4.5;
@@ -67,7 +89,8 @@ const layout = async name => {
         await page.setViewportSize({ width, height: 1000 });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
         const data = await page.evaluate(() => ({
-            width: innerWidth, scroll: document.documentElement.scrollWidth,
+            width: innerWidth,
+            scroll: document.documentElement.scrollWidth,
             tables: [...document.querySelectorAll('.table-responsive')].map(el => ({ width: el.clientWidth, scroll: el.scrollWidth })),
             unlabeled: [...document.querySelectorAll('input:not([type=hidden]),select')].filter(el => !el.labels?.length && !el.getAttribute('aria-label')).map(el => el.name),
         }));
@@ -81,7 +104,9 @@ const layout = async name => {
             const actions = await page.locator('.admin-scores-filter-actions .btn').evaluateAll(elements => elements.map(el => el.getBoundingClientRect().top));
             assert.equal(actions[0], actions[1], `Score filter actions stay together at ${width}px`);
             const region = page.locator('.admin-scores-scroll');
-            await region.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+            await region.evaluate(el => {
+                el.scrollLeft = el.scrollWidth;
+            });
             await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
             assert.equal(await region.evaluate(el => [...el.querySelectorAll('.admin-scores-name')].every(cell => {
                 const bounds = cell.getBoundingClientRect();
@@ -89,10 +114,15 @@ const layout = async name => {
                     && getComputedStyle(cell).backgroundColor !== 'rgba(0, 0, 0, 0)';
             })), true, `Sticky names and headers at ${width}px`);
             assert.equal(await region.evaluate(el => el.querySelector('td[headers$="scores-progress"]').getBoundingClientRect().right <= el.getBoundingClientRect().right + 1), true);
-            await region.evaluate(el => { el.scrollLeft = 0; });
+            await region.evaluate(el => {
+                el.scrollLeft = 0;
+            });
         }
         results.layouts.push({ name, ...data });
-        if (directory && [390, 1440].includes(width)) await page.screenshot({ path: join(directory, `${name}-${width}.png`), fullPage: true });
+        if (directory && [390, 1440].includes(width)) await page.screenshot({
+            path: join(directory, `${name}-${width}.png`),
+            fullPage: true
+        });
     }
     await colors();
     console.log(`PASS ${name}: seven viewports and local table overflow`);
@@ -104,7 +134,12 @@ const applyFilters = async () => {
 try {
     await login('admin.browser@example.test');
     await visit('/admin');
-    for (const [key, expected] of Object.entries({ attempted_users: 2, exercise_1_completed: 1, exercise_2_completed: 0, both_completed: 0 })) {
+    for (const [key, expected] of Object.entries({
+        attempted_users: 2,
+        exercise_1_completed: 1,
+        exercise_2_completed: 0,
+        both_completed: 0
+    })) {
         assert.equal(await page.locator(`[data-coding-stat="${key}"]`).innerText(), String(expected));
     }
     assert.equal(await page.locator('.admin-coding-note').innerText(), '1 pengguna sudah mencoba, tetapi belum lulus latihan mana pun.');

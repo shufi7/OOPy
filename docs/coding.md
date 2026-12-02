@@ -253,9 +253,6 @@ manual untuk menyiapkan identitas baru pada database tujuan. Tidak perlu
 migration, perubahan .env, atau reset data. Verifikasi Latihan 1 dan submission
 tiga file sebelum mengaktifkan versi baru untuk mahasiswa.
 
-Hasil implementasi multi-file 13 November 2026, rincian file, bukti QA, dan batas
-integrasi aktual tersedia di [laporan multi-file](coding-multifile-2026-11-13.md).
-
 ```powershell
 php artisan test --compact
 node --test tests/js/*.test.js
@@ -291,8 +288,8 @@ output, checker lokal, Reset dan ukuran layar 320–1440 px.
 
 | Bagian | Berkas baru atau diubah |
 | --- | --- |
-| Route dan controller | `routes/web.php`, `app/Http/Controllers/CodingController.php` |
-| Validasi dan service Laravel | `app/Http/Requests/Coding/SubmitCodingRequest.php`, `app/Services/CodingExerciseCatalog.php`, `app/Services/CodingGraderService.php` |
+| Route dan controller | `routes/web.php`, `app/Http/Controllers/Coding/CodingController.php` |
+| Validasi dan service Laravel | `app/Http/Requests/Coding/SubmitCodingRequest.php`, `app/Services/Coding/CodingExerciseCatalog.php`, `app/Services/Coding/CodingGraderService.php` |
 | Konfigurasi | `config/coding.php`, `.env.example` |
 | Model | `app/Models/Exercise.php` (mengizinkan kode awal kosong tanpa perubahan schema) |
 | Konten dan seeder | `resources/coding/exercises.php`, `database/seeders/CodingExerciseSeeder.php`, `database/seeders/DatabaseSeeder.php` |
@@ -358,10 +355,6 @@ perubahan UI, route, model, schema, materi, kuis, atau algoritma penilaian.
 | `coding.mjs --auth` | PASS: guest, Monaco/Pyodide, Reset, error, loading, ukuran layar; sebagian respons UI disimulasikan sebagaimana desain tes lama |
 | `coding-grader.mjs` | PASS: browser sampai Docker dan MariaDB nyata, kedua latihan passed/failed/error, snapshot, waktu, pemilik, refresh/login, isolasi akun, CSRF, rate limit, token salah; hasil sukses tidak dimock |
 | Inspeksi container hidup | PASS: non-root, read-only, network none, cap drop, no-new-privileges, CPU/RAM/PID/ulimit/tmpfs, tanpa bind mount/socket, cleanup |
-
-Bukti dan batas pengujian: [laporan aktivasi](coding-grader-activation-2026-10-22.md),
-[hasil browser](evidence/coding-grader-2026-10-22/browser-real-grader.json),
-[inspeksi runtime](evidence/coding-grader-2026-10-22/sandbox-runtime.json).
 
 ### Menjalankan ulang tes browser integrasi
 
@@ -441,6 +434,5 @@ akun dan latihan yang sama.
 ## Rubrik konsep inti, 22 Oktober 2026
 
 Rubrik kini memisahkan enam konsep inti wajib (90 poin) dari penyajian output
-tambahan (10 poin). Kelulusan tidak bergantung pada format output; backend tetap
-memerlukan semua konsep inti berhasil. Implementasi, hasil tes terkini dan bukti
-UI tersedia di [laporan perbaikan rubrik](coding-grader-rubric-2026-10-22.md).
+tambahan (10 poin). Kelulusan tidak bergantung pada format output. Backend
+memerlukan semua konsep inti berhasil.

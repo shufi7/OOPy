@@ -16,16 +16,26 @@ await mkdir(directory, { recursive: true });
 execFileSync('php', [fixture], { env, windowsHide: true, stdio: 'pipe' });
 const server = spawn('php', ['-S', new URL(base).host, '-t', 'public', fixture], { env, windowsHide: true, stdio: 'pipe' });
 let serverLog = '';
-server.stderr.on('data', chunk => { serverLog += chunk; });
+server.stderr.on('data', chunk => {
+    serverLog += chunk;
+});
 const results = [];
-const record = message => { results.push(`PASS ${message}`); console.log(`PASS ${message}`); };
+const record = message => {
+    results.push(`PASS ${message}`);
+    console.log(`PASS ${message}`);
+};
 const provider = status => writeFile(`${directory}/provider-status.txt`, status);
 let browser;
 let page;
 try {
     let ready = false;
     for (let i = 0; i < 100; i++) {
-        try { if ((await fetch(`${base}/sertifikasi`)).ok) { ready = true; break; } } catch {}
+        try {
+            if ((await fetch(`${base}/sertifikasi`)).ok) {
+                ready = true;
+                break;
+            }
+        } catch {}
         await new Promise(resolve => setTimeout(resolve, 100));
     }
     assert.ok(ready, 'Isolated server is ready');
@@ -34,9 +44,15 @@ try {
     process.env.OOPY_ASSET_CACHE ||= resolve('storage/framework/testing/auth-verification');
     await cacheAssets(context);
     // The mocked SDK deliberately claims success before the provider is paid.
-    await context.route('https://app.sandbox.midtrans.com/snap/snap.js', route => route.fulfill({ contentType: 'application/javascript', body:
-        'window.snap={pay:(token,options)=>{window.__snap={token,options}; options.onSuccess({transaction_status:"settlement",status_code:"200"});}};' }));
-    await context.route('https://app.sandbox.midtrans.com/snap/v2/vtweb/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Mock Sandbox redirect</title><p>Isolated redirect fixture, no payment.</p>' }));
+    await context.route('https://app.sandbox.midtrans.com/snap/snap.js', route => route.fulfill({
+        contentType: 'application/javascript',
+        body:
+        'window.snap={pay:(token,options)=>{window.__snap={token,options}; options.onSuccess({transaction_status:"settlement",status_code:"200"});}};'
+    }));
+    await context.route('https://app.sandbox.midtrans.com/snap/v2/vtweb/**', route => route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Mock Sandbox redirect</title><p>Isolated redirect fixture, no payment.</p>'
+    }));
     page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -114,7 +130,8 @@ try {
     assert.ok(await open.isDisabled());
     const csrf = await page.locator('meta[name="csrf-token"]').getAttribute('content');
     assert.equal((await context.request.post(`${base}/sertifikasi/payments`, {
-        headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, data: { sandbox_confirmed: true },
+        headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+        data: { sandbox_confirmed: true },
     })).status(), 422);
     assert.equal(await page.locator('[data-participant-name]').textContent(), 'Peserta Sandbox Eligible');
     const edit = page.locator('[data-name-edit] summary');
@@ -158,13 +175,16 @@ try {
     assert.ok(await open.isEnabled());
     await layouts('eligible');
     record('account name, password error and recovery, confirmation gate, accessible transcript tabs and official values');
-    await open.focus(); await page.keyboard.press('Enter');
+    await open.focus();
+    await page.keyboard.press('Enter');
     assert.ok(await page.locator('[data-payment-dialog]').evaluate(node => node.open));
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('[data-payment-dialog]').evaluate(node => node.open), false);
-    await open.click(); await page.locator('[data-payment-cancel]').click();
+    await open.click();
+    await page.locator('[data-payment-cancel]').click();
     assert.equal(await page.locator('[data-payment-dialog]').evaluate(node => node.open), false);
-    await open.click(); await page.locator('[data-payment-confirm]').click();
+    await open.click();
+    await page.locator('[data-payment-confirm]').click();
     assert.match(await page.locator('[data-payment-dialog-message]').textContent(), /Centang/);
     await page.locator('[data-payment-consent]').check();
     await page.setViewportSize({ width: 320, height: 1000 });
@@ -181,23 +201,27 @@ try {
     assert.equal(await redirectPage.title(), 'Mock Sandbox redirect');
     await redirectPage.close();
     const firstReference = await page.locator('[data-midtrans-payment]').getAttribute('data-status-url');
-    await provider('pending'); await page.locator('[data-payment-check]').click();
+    await provider('pending');
+    await page.locator('[data-payment-check]').click();
     await page.getByText('Menunggu Pembayaran', { exact: true }).waitFor();
     assert.equal(await edit.isVisible(), false);
     assert.equal(await page.locator('[data-name-locked]').isVisible(), true);
-    await open.click(); await page.locator('[data-payment-confirm]').click();
+    await open.click();
+    await page.locator('[data-payment-confirm]').click();
     await page.waitForFunction(() => !document.querySelector('[data-midtrans-payment]').hasAttribute('aria-busy'));
     assert.equal(await page.locator('[data-midtrans-payment]').getAttribute('data-status-url'), firstReference);
     await page.waitForFunction(() => !document.querySelector('[data-payment-check]').disabled);
     await layouts('pending');
     record('consent, CSRF, QR mode, validated redirect, reused pending order; forged SDK success cannot issue');
     for (const [status, label] of [['deny', 'Pembayaran Gagal'], ['expire', 'Pembayaran Kedaluwarsa']]) {
-        await provider(status); await page.locator('[data-payment-check]').click();
+        await provider(status);
+        await page.locator('[data-payment-check]').click();
         await page.getByText(label, { exact: true }).waitFor();
         assert.equal(await open.textContent(), 'Coba Lagi');
         assert.equal(await edit.isVisible(), true);
     }
-    await open.click(); await page.locator('[data-payment-confirm]').click();
+    await open.click();
+    await page.locator('[data-payment-confirm]').click();
     await page.waitForFunction(old => document.querySelector('[data-midtrans-payment]').dataset.statusUrl !== old, firstReference);
     record('failed and expired payment states; safe retry retains old attempt and creates a new reference');
     await provider('settlement');
@@ -215,7 +239,9 @@ try {
     await page.getByRole('button', { name: 'Salin tautan verifikasi' }).click();
     await page.locator('[data-copy-status]').filter({ hasText: /disalin|Salin tautan ini/ }).waitFor();
     for (const summary of await page.locator('.certification-guide summary').all()) {
-        await summary.click(); assert.ok(await summary.evaluate(node => node.parentElement.open)); await summary.click();
+        await summary.click();
+        assert.ok(await summary.evaluate(node => node.parentElement.open));
+        await summary.click();
     }
     try {
         const [downloadEvent] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.getByRole('link', { name: 'Unduh Sertifikat PDF', exact: true }).click()]);
@@ -223,10 +249,12 @@ try {
         record('browser file download saved successfully');
     } catch {
         const limitation = 'NOT TESTED browser file save: environment canceled/blocked the download; authenticated HTTP PDF and parser checks run separately';
-        results.push(limitation); console.log(limitation);
+        results.push(limitation);
+        console.log(limitation);
     }
     const response = await context.request.get(download);
-    assert.equal(response.status(), 200); assert.match(response.headers()['content-type'], /application\/pdf/);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /application\/pdf/);
     assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
     await writeFile(`${directory}/certificate-http.pdf`, await response.body());
     const qr = await page.locator('.certificate-preview-qr').getAttribute('src');
@@ -289,11 +317,14 @@ try {
     assert.equal(await page.locator('#transcript-panel tbody tr').count(), 9);
     assert.equal(await page.getByRole('button', { name: 'Lengkapi Transkrip Nilai' }).count(), 0);
     record('archived Sandbox certificate shows a dated transcript after owner capture');
-    await provider('refund'); await page.locator('[data-payment-check]').click();
+    await provider('refund');
+    await page.locator('[data-payment-check]').click();
     await page.getByRole('heading', { name: 'Sertifikat tidak aktif' }).waitFor();
     assert.equal((await context.request.get(download)).status(), 409);
     record('verified refund revokes download and updates the unified page');
-    await context.clearCookies(); await login('legacy'); await visit('/sertifikasi');
+    await context.clearCookies();
+    await login('legacy');
+    await visit('/sertifikasi');
     await page.locator('summary').filter({ hasText: 'Sertifikat simulasi lama' }).click();
     const legacy = await page.getByRole('link', { name: 'Unduh sertifikat simulasi lama' }).getAttribute('href');
     const legacyPdf = await context.request.get(legacy);
@@ -306,15 +337,24 @@ try {
     await provider('settlement');
     await Promise.all(Array.from({ length: 4 }, () => new Promise((resolve, reject) => {
         const worker = spawn('php', [fixture, 'sync-race'], { env, windowsHide: true, stdio: 'pipe' });
-        let output = ''; worker.stderr.on('data', chunk => { output += chunk; });
-        worker.on('error', reject); worker.on('exit', code => code === 0 ? resolve() : reject(new Error(output || `Worker failed: ${code}`)));
+        let output = '';
+        worker.stderr.on('data', chunk => {
+            output += chunk;
+        });
+        worker.on('error', reject);
+        worker.on('exit', code => code === 0 ? resolve() : reject(new Error(output || `Worker failed: ${code}`)));
     })));
     const report = JSON.parse(execFileSync('php', [fixture, 'report'], { env, windowsHide: true, encoding: 'utf8' }));
-    assert.equal(report.race_certificates, 1); assert.equal(report.race_orders, 1);
+    assert.equal(report.race_certificates, 1);
+    assert.equal(report.race_orders, 1);
     assert.deepEqual(errors, []);
     record('four concurrent verification workers produce exactly one order and certificate; no browser JavaScript errors');
     await writeFile(`${directory}/verification-url.txt`, verification);
-    await writeFile(`${directory}/results.json`, JSON.stringify({ run, results, provider: 'HTTP fake and mocked Snap SDK; no live merchant or QR payment' }, null, 2));
+    await writeFile(`${directory}/results.json`, JSON.stringify(
+        { run, results, provider: 'HTTP fake and mocked Snap SDK; no live merchant or QR payment' },
+        null,
+        2
+    ));
     console.log(`Evidence: ${directory}`);
 } catch (error) {
     if (page) {
@@ -324,6 +364,7 @@ try {
     }
     throw error;
 } finally {
-    await browser?.close(); server.kill();
+    await browser?.close();
+    server.kill();
     await writeFile(`${directory}/server.log`, serverLog);
 }

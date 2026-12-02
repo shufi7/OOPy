@@ -17,11 +17,22 @@ class FinalExamAttempt extends Model
     protected function casts(): array
     {
         return [
-            'snapshot' => 'array', 'answers' => 'array', 'essay_scores' => 'array', 'essay_feedback' => 'array',
-            'objective_score' => 'decimal:2', 'objective_points' => 'decimal:2',
-            'essay_score' => 'decimal:2', 'essay_points' => 'decimal:2', 'total_score' => 'decimal:2',
-            'passing_score' => 'decimal:2', 'duration_seconds' => 'integer', 'timed_out' => 'boolean',
-            'started_at' => 'datetime', 'deadline_at' => 'datetime', 'submitted_at' => 'datetime', 'graded_at' => 'datetime',
+            'snapshot' => 'array',
+            'answers' => 'array',
+            'essay_scores' => 'array',
+            'essay_feedback' => 'array',
+            'objective_score' => 'decimal:2',
+            'objective_points' => 'decimal:2',
+            'essay_score' => 'decimal:2',
+            'essay_points' => 'decimal:2',
+            'total_score' => 'decimal:2',
+            'passing_score' => 'decimal:2',
+            'duration_seconds' => 'integer',
+            'timed_out' => 'boolean',
+            'started_at' => 'datetime',
+            'deadline_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'graded_at' => 'datetime',
         ];
     }
 

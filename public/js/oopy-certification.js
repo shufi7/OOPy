@@ -97,8 +97,12 @@
         let checking = false;
         let creating = false;
         const request = async (url, data = {}) => {
-            const response = await fetch(url, { method: 'POST', credentials: 'same-origin',
-                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify(data) });
+            const response = await fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify(data)
+            });
             const body = await response.json().catch(() => ({}));
             if (!response.ok) {
                 if (response.status === 419 || response.status === 401) throw new Error('Sesi berakhir. Muat ulang halaman lalu masuk kembali.');
@@ -113,7 +117,14 @@
             if (label) label.textContent = payment.label;
             feedback.textContent = payment.message;
             if (open) {
-                open.textContent = ['deny', 'cancel', 'expire', 'failure', 'api_error', 'expired_unselected'].includes(payment.status) ? 'Coba Lagi' : 'Bayar dengan QRIS';
+                open.textContent = [
+                    'deny',
+                    'cancel',
+                    'expire',
+                    'failure',
+                    'api_error',
+                    'expired_unselected'
+                ].includes(payment.status) ? 'Coba Lagi' : 'Bayar dengan QRIS';
                 if (nameControls) nameControls.hidden = payment.name_locked;
                 nameLocked.hidden = !payment.name_locked;
                 canStart = payment.name_locked || root.dataset.nameConfirmed === '1';
@@ -131,38 +142,74 @@
             checking = true;
             check.disabled = true;
             feedback.textContent = 'Memeriksa status langsung ke server Midtrans Sandbox…';
-            try { apply((await request(root.dataset.statusUrl)).payment); }
-            catch (error) { feedback.textContent = error.message; }
-            finally { checking = false; check.disabled = false; }
+            try {
+                apply((await request(root.dataset.statusUrl)).payment);
+            } catch (error) {
+                feedback.textContent = error.message;
+            } finally {
+                checking = false;
+                check.disabled = false;
+            }
         };
         check?.addEventListener('click', refresh);
-        open?.addEventListener('click', () => { dialogMessage.textContent = ''; dialog.showModal(); });
-        cancel?.addEventListener('click', () => { dialog.close(); open.focus(); });
-        dialog?.addEventListener('cancel', event => { if (creating) event.preventDefault(); });
+        open?.addEventListener('click', () => {
+            dialogMessage.textContent = '';
+            dialog.showModal();
+        });
+        cancel?.addEventListener('click', () => {
+            dialog.close();
+            open.focus();
+        });
+        dialog?.addEventListener('cancel', event => {
+            if (creating) event.preventDefault();
+        });
         confirm?.addEventListener('click', async () => {
             if (creating) return;
-            if (!consent.checked) { dialogMessage.textContent = 'Centang persetujuan Sandbox sebelum melanjutkan.'; consent.focus(); return; }
+            if (!consent.checked) {
+                dialogMessage.textContent = 'Centang persetujuan Sandbox sebelum melanjutkan.';
+                consent.focus();
+                return;
+            }
             creating = true;
-            confirm.disabled = true; cancel.disabled = true; open.disabled = true;
+            confirm.disabled = true;
+            cancel.disabled = true;
+            open.disabled = true;
             root.setAttribute('aria-busy', 'true');
             dialogMessage.textContent = 'Menyiapkan pesanan Rp24.999 di Midtrans Sandbox…';
             try {
-                const result = await request(root.dataset.storeUrl, { sandbox_confirmed: true, confirmed_name: root.dataset.confirmedName });
+                const result = await request(root.dataset.storeUrl, {
+                    sandbox_confirmed: true,
+                    confirmed_name: root.dataset.confirmedName
+                });
                 apply(result.payment);
                 dialog.close();
                 if (!result.payment.ready) {
                     const target = new URL(result.redirect_url);
                     if (target.origin !== 'https://app.sandbox.midtrans.com' || !target.pathname.startsWith('/snap/')) throw new Error('Alamat pembayaran Sandbox tidak valid.');
-                    redirect.href = target.href; redirect.hidden = false;
+                    redirect.href = target.href;
+                    redirect.hidden = false;
                     feedback.textContent = 'Selesaikan pembayaran pada Snap Sandbox. Jika popup tidak terbuka, gunakan tautan halaman pembayaran.';
                     if (window.snap?.pay) {
                         // Every callback only triggers server verification, never local paid state.
-                        window.snap.pay(result.snap_token, { uiMode: 'qr', onSuccess: refresh, onPending: refresh, onError: refresh, onClose: refresh });
-                    } else { window.location.assign(target.href); }
+                        window.snap.pay(result.snap_token, {
+                            uiMode: 'qr',
+                            onSuccess: refresh,
+                            onPending: refresh,
+                            onError: refresh,
+                            onClose: refresh
+                        });
+                    } else {
+                        window.location.assign(target.href);
+                    }
                 }
-            } catch (error) { dialogMessage.textContent = error.message; feedback.textContent = error.message; }
-            finally {
-                creating = false; confirm.disabled = false; cancel.disabled = false; open.disabled = !canStart;
+            } catch (error) {
+                dialogMessage.textContent = error.message;
+                feedback.textContent = error.message;
+            } finally {
+                creating = false;
+                confirm.disabled = false;
+                cancel.disabled = false;
+                open.disabled = !canStart;
                 root.removeAttribute('aria-busy');
             }
         });
@@ -170,8 +217,12 @@
     document.querySelectorAll('[data-copy-verification]').forEach(button => {
         button.addEventListener('click', async () => {
             const status = document.querySelector('[data-copy-status]');
-            try { await navigator.clipboard.writeText(button.dataset.copyVerification); status.textContent = 'Tautan verifikasi disalin.'; }
-            catch { status.textContent = `Penyalinan otomatis tidak tersedia. Salin tautan ini: ${button.dataset.copyVerification}`; }
+            try {
+                await navigator.clipboard.writeText(button.dataset.copyVerification);
+                status.textContent = 'Tautan verifikasi disalin.';
+            } catch {
+                status.textContent = `Penyalinan otomatis tidak tersedia. Salin tautan ini: ${button.dataset.copyVerification}`;
+            }
         });
     });
 })();

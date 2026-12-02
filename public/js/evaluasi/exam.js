@@ -26,8 +26,14 @@ async function initialize() {
     };
     const api = async (url, method = 'GET', body) => {
         const response = await fetch(url, {
-            method, credentials: 'same-origin', cache: 'no-store',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            method,
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
             ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
         const data = await response.json().catch(() => ({}));
@@ -48,12 +54,18 @@ async function initialize() {
             if (remainingSeconds(state.active, serverTime()) > 0 && draft.answers && typeof draft.answers === 'object') {
                 for (const q of questions) {
                     const value = draft.answers[q.id];
-                    if (value === null || (q.type === 'multiple_choice' ? Number.isInteger(value) && value >= 0 && value < q.options.length : typeof value === 'string' && value.length <= (q.type === 'essay' ? 10000 : 500))) state.active.answers[q.id] = value;
+                    if (value === null || (q.type === 'multiple_choice'
+                        ? Number.isInteger(value) && value >= 0 && value < q.options.length
+                        : typeof value === 'string' && value.length <= (q.type === 'essay' ? 10000 : 500))) state.active.answers[q.id] = value;
                 }
             }
-            state.active.current = Number.isInteger(draft.current) && draft.current >= 0 && draft.current < questions.length ? draft.current : 0;
+            state.active.current = Number.isInteger(draft.current) && draft.current >= 0 && draft.current < questions.length
+                ? draft.current
+                : 0;
             state.active.review = Array.isArray(draft.review) ? draft.review.filter((id) => questions.some((q) => q.id === id)) : [];
-        } catch { warning('Draf browser tidak dapat dibaca. Jawaban yang sudah tersimpan pada server tetap tersedia.'); }
+        } catch {
+            warning('Draf browser tidak dapat dibaca. Jawaban yang sudah tersimpan pada server tetap tersedia.');
+        }
     };
     restoreDraft();
     let completing = false;
@@ -91,8 +103,15 @@ async function initialize() {
     };
     const save = () => {
         if (!state.active) return true;
-        try { localStorage.setItem(cacheKey(state.active.id), JSON.stringify({ answers: state.active.answers, current: state.active.current, review: state.active.review })); }
-        catch { warning('Draf browser belum tersimpan. Tetap di halaman ini sampai jawaban tersimpan pada server.'); }
+        try {
+            localStorage.setItem(cacheKey(state.active.id), JSON.stringify({
+                answers: state.active.answers,
+                current: state.active.current,
+                review: state.active.review
+            }));
+        } catch {
+            warning('Draf browser belum tersimpan. Tetap di halaman ini sampai jawaban tersimpan pada server.');
+        }
         if (find('save-status')) find('save-status').textContent = 'Menyimpan jawaban…';
         clearTimeout(saveTimer);
         saveTimer = setTimeout(persistAnswers, 500);
@@ -112,7 +131,9 @@ async function initialize() {
             localResult = data.attempt;
             state.history = [localResult, ...state.history.filter((record) => record.id !== id)];
             state.active = null;
-            try { localStorage.removeItem(cacheKey(id)); } catch {}
+            try {
+                localStorage.removeItem(cacheKey(id));
+            } catch {}
         } catch (error) {
             completing = false;
             warning(error.message);
@@ -136,7 +157,10 @@ async function initialize() {
 
     function ensureActive() {
         if (!state.active) return false;
-        if (remainingSeconds(state.active, serverTime()) === 0) { complete(); return false; }
+        if (remainingSeconds(state.active, serverTime()) === 0) {
+            complete();
+            return false;
+        }
         return true;
     }
 
@@ -148,7 +172,9 @@ async function initialize() {
             start.disabled = active;
             start.textContent = state.history.length ? 'Ulangi Evaluasi' : 'Mulai Evaluasi';
         }
-        root.querySelectorAll('[data-exam="resume"]').forEach((link) => { link.hidden = !active; });
+        root.querySelectorAll('[data-exam="resume"]').forEach((link) => {
+            link.hidden = !active;
+        });
         if (find('availability')) {
             const text = active ? 'Masih ada sesi aktif. Lanjutkan pengerjaan; deadline tidak diulang.' : '';
             find('availability').textContent = text;
@@ -156,11 +182,17 @@ async function initialize() {
     }
 
     function openStart() {
-        if (state.active) { location.assign(urls.exam); return; }
+        if (state.active) {
+            location.assign(urls.exam);
+            return;
+        }
         find('start-dialog').showModal();
     }
     find('start')?.addEventListener('click', openStart);
-    find('start-cancel').addEventListener('click', () => { find('start-dialog').close(); find('start')?.focus(); });
+    find('start-cancel').addEventListener('click', () => {
+        find('start-dialog').close();
+        find('start')?.focus();
+    });
     find('start-confirm').addEventListener('click', async () => {
         find('start-confirm').disabled = true;
         try {
@@ -171,7 +203,9 @@ async function initialize() {
         } catch (error) {
             find('start-dialog').close();
             warning(error.message);
-        } finally { find('start-confirm').disabled = false; }
+        } finally {
+            find('start-confirm').disabled = false;
+        }
     });
 
     function history() {
@@ -189,7 +223,9 @@ async function initialize() {
             row.append(date, node('td', String(r.correct)), node('td', String(r.incorrect)),
                 node('td', r.totalScore === null ? 'Belum tersedia' : scoreText(r.totalScore)),
                 node('td', r.essayTotal > 0
-                    ? `${r.essaysFilled} / ${r.essayTotal} uraian terisi; ${r.essayPoints === null ? 'Belum dinilai' : `${scoreText(r.essayPoints)} / ${r.essayTotal * 5} poin`}`
+                    ? `${r.essaysFilled} / ${r.essayTotal} uraian terisi; ${r.essayPoints === null
+                        ? 'Belum dinilai'
+                        : `${scoreText(r.essayPoints)} / ${r.essayTotal * 5} poin`}`
                     : 'Otomatis'));
             const status = document.createElement('td');
             status.append(node('span', resultStatus(record), 'exam-tag'));
@@ -211,7 +247,11 @@ async function initialize() {
                     const date = new Date(record.finishedAt);
                     if (!Number.isFinite(date.getTime())) continue;
                     const row = document.createElement('tr');
-                    row.append(node('td', date.toLocaleString('id-ID')), node('td', scoreText(score)), node('td', 'Latihan lokal · belum diverifikasi'));
+                    row.append(
+                        node('td', date.toLocaleString('id-ID')),
+                        node('td', scoreText(score)),
+                        node('td', 'Latihan lokal · belum diverifikasi')
+                    );
                     legacyRows.append(row);
                 }
             }
@@ -257,7 +297,11 @@ async function initialize() {
         const attempt = state.active;
         const q = questions[attempt.current];
         find('counter').textContent = `Soal ${attempt.current + 1} dari ${questions.length}`;
-        find('type').textContent = { multiple_choice: 'Pilihan Ganda', code_fill: 'Isian Kode', essay: 'Uraian Singkat' }[q.type];
+        find('type').textContent = {
+            multiple_choice: 'Pilihan Ganda',
+            code_fill: 'Isian Kode',
+            essay: 'Uraian Singkat'
+        }[q.type];
         find('question').textContent = q.question;
         find('code-card').hidden = !q.code;
         find('code-caption').textContent = q.type === 'code_fill' ? 'Potongan kode Python: lengkapi bagian kosong' : 'Potongan kode Python';
@@ -284,7 +328,9 @@ async function initialize() {
         if (q.type === 'multiple_choice') for (const [index, option] of q.options.entries()) {
             const label = node('label', '', 'exam-option');
             const input = document.createElement('input');
-            input.type = 'radio'; input.name = 'final-exam-answer'; input.value = String(index);
+            input.type = 'radio';
+            input.name = 'final-exam-answer';
+            input.value = String(index);
             input.checked = attempt.answers[q.id] === index;
             input.addEventListener('change', () => answer(index));
             label.append(input, node('span', `${String.fromCharCode(65 + index)}. ${option}`));
@@ -330,7 +376,9 @@ async function initialize() {
         questions.forEach((q, index) => {
             const button = node('button', String(index + 1), 'exam-number');
             button.type = 'button';
-            const symbol = node('small', ''); symbol.setAttribute('aria-hidden', 'true'); button.append(symbol);
+            const symbol = node('small', '');
+            symbol.setAttribute('aria-hidden', 'true');
+            button.append(symbol);
             button.addEventListener('click', () => go(index));
             grid.append(button);
         });
@@ -343,21 +391,34 @@ async function initialize() {
 
     if (page === 'exam') {
         find('previous').addEventListener('click', () => go(state.active?.current - 1));
-        find('next').addEventListener('click', () => state.active?.current === questions.length - 1 ? openFinish() : go(state.active?.current + 1));
-        find('code-answer').addEventListener('input', (event) => { sizeCodeAnswer(); answer(event.target.value); });
+        find('next').addEventListener('click', () => state.active?.current === questions.length - 1
+            ? openFinish()
+            : go(state.active?.current + 1));
+        find('code-answer').addEventListener('input', (event) => {
+            sizeCodeAnswer();
+            answer(event.target.value);
+        });
         find('essay-answer').addEventListener('input', (event) => answer(event.target.value));
         find('mark').addEventListener('click', () => {
             if (!ensureActive()) return;
             const id = questions[state.active.current].id;
-            state.active.review = state.active.review.includes(id) ? state.active.review.filter((item) => item !== id) : [...state.active.review, id];
-            save(); progress();
+            state.active.review = state.active.review.includes(id)
+                ? state.active.review.filter((item) => item !== id)
+                : [...state.active.review, id];
+            save();
+            progress();
         });
         find('finish').addEventListener('click', openFinish);
         find('finish-confirm').addEventListener('click', complete);
-        find('finish-cancel').addEventListener('click', () => { find('finish-dialog').close(); find('finish').focus(); });
+        find('finish-cancel').addEventListener('click', () => {
+            find('finish-dialog').close();
+            find('finish').focus();
+        });
         find('retry-save').addEventListener('click', complete);
         const desktop = matchMedia('(min-width: 992px)');
-        desktop.addEventListener('change', () => { find('number-panel').open = desktop.matches; });
+        desktop.addEventListener('change', () => {
+            find('number-panel').open = desktop.matches;
+        });
     }
 
     function results() {
@@ -370,19 +431,24 @@ async function initialize() {
         find('completion-reason').textContent = record.timedOut ? 'Waktu habis' : 'Dikumpulkan';
         find('score-label').textContent = r.totalScore === null ? 'Nilai objektif sementara' : 'Nilai akhir';
         find('score').textContent = scoreText(r.totalScore ?? r.score);
-        find('score-description').textContent = r.essayTotal > 0 ? `${r.objectiveTotal} soal objektif dan ${r.essayTotal} uraian` : `Dari ${r.objectiveTotal} soal, maksimal 100`;
+        find('score-description').textContent = r.essayTotal > 0
+            ? `${r.objectiveTotal} soal objektif dan ${r.essayTotal} uraian`
+            : `Dari ${r.objectiveTotal} soal, maksimal 100`;
         find('objective-status').textContent = resultStatus(record);
         find('correct').textContent = `${r.correct} dari ${r.objectiveTotal}`;
         find('incorrect').textContent = `${r.incorrect} dari ${r.objectiveTotal}`;
         find('essay-result').hidden = r.essayTotal === 0;
-        find('essays').textContent = `${r.essaysFilled} dari ${r.essayTotal}; ${r.essayPoints === null ? 'Belum dinilai' : `${scoreText(r.essayPoints)} / ${r.essayTotal * 5} poin`}`;
+        find('essays').textContent = `${r.essaysFilled} dari ${r.essayTotal}; ${r.essayPoints === null
+            ? 'Belum dinilai'
+            : `${scoreText(r.essayPoints)} / ${r.essayTotal * 5} poin`}`;
         find('duration').textContent = formatSeconds(r.durationMs / 1000);
         find('final-score').textContent = r.totalScore === null
             ? 'Uraian: Belum dinilai. Nilai objektif ini belum merupakan penilaian keseluruhan Evaluasi Akhir.'
             : r.essayTotal > 0
                 ? `Nilai total: ${scoreText(r.totalScore)} / 100. ${resultStatus(record)}. Objektif ${scoreText(r.objectivePoints)} / ${r.objectiveTotal * 5} poin + uraian ${scoreText(r.essayPoints)} / ${r.essayTotal * 5} poin.`
                 : `Nilai akhir: ${scoreText(r.totalScore)} / 100. ${resultStatus(record)}. Seluruh jawaban dinilai otomatis oleh server.`;
-        const review = find('review-list'); review.replaceChildren();
+        const review = find('review-list');
+        review.replaceChildren();
         for (const [index, q] of record.questions.entries()) {
             const item = node('section', '', 'exam-review-item');
             item.append(node('h3', `Soal ${index + 1}`), node('p', q.question));
@@ -391,10 +457,13 @@ async function initialize() {
             item.append(node('p', `Jawaban kamu: ${hasAnswer(q, value) ? text : 'Belum diisi'}`));
             const feedback = record.feedback[q.id];
             if (q.type === 'essay') {
-                item.append(node('span', feedback.essayScore === null ? 'Belum dinilai' : `${scoreText(feedback.essayScore)} / 5 poin`, 'exam-tag'));
+                item.append(node(
+                    'span',
+                    feedback.essayScore === null ? 'Belum dinilai' : `${scoreText(feedback.essayScore)} / 5 poin`,
+                    'exam-tag'
+                ));
                 if (feedback.feedback) item.append(node('p', feedback.feedback));
-            }
-            else {
+            } else {
                 item.append(node('span', feedback.correct ? 'Benar' : 'Tidak benar / belum dijawab', 'exam-tag'));
             }
             review.append(item);
@@ -414,14 +483,19 @@ async function initialize() {
     }
 
     function tick() {
-        if (state.active && remainingSeconds(state.active, serverTime()) === 0) { complete(); return; }
+        if (state.active && remainingSeconds(state.active, serverTime()) === 0) {
+            complete();
+            return;
+        }
         if (page === 'exam' && state.active) {
             const seconds = remainingSeconds(state.active, serverTime());
             find('timer').textContent = formatSeconds(seconds);
             find('timer').setAttribute('aria-label', `Sisa waktu ${formatSeconds(seconds)}`);
             const level = seconds <= 60 ? 'one' : seconds <= 300 ? 'five' : '';
             find('timer').closest('.exam-timer').dataset.warning = level;
-            const message = level === 'one' ? 'Satu menit terakhir. Tinjau dan selesaikan jawabanmu.' : level === 'five' ? 'Sisa waktu lima menit atau kurang.' : '';
+            const message = level === 'one'
+                ? 'Satu menit terakhir. Tinjau dan selesaikan jawabanmu.'
+                : level === 'five' ? 'Sisa waktu lima menit atau kurang.' : '';
             if (find('timer-warning').textContent !== message) find('timer-warning').textContent = message;
         }
         availability();
@@ -432,8 +506,13 @@ async function initialize() {
         restoreDraft();
         if (page === 'exam') question(false);
     });
-    window.addEventListener('pagehide', () => { clearTimeout(saveTimer); ticker.stop(); });
-    window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+    window.addEventListener('pagehide', () => {
+        clearTimeout(saveTimer);
+        ticker.stop();
+    });
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) location.reload();
+    });
     root.querySelectorAll('.exam-code code.language-python').forEach((code) => window.OopySyntax?.highlight(code));
     if (state.active && remainingSeconds(state.active, serverTime()) === 0) complete();
     renderPage();

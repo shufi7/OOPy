@@ -7,8 +7,8 @@ use App\Models\FinalExamAttempt;
 use App\Models\Question;
 use App\Models\QuizAttempt;
 use App\Models\User;
-use App\Services\ChapterQuizScoring;
-use App\Services\CodingProgressService;
+use App\Services\Coding\CodingProgressService;
+use App\Services\Learning\ChapterQuizScoring;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -66,8 +66,12 @@ class LearningReportService
             ->leftJoinSub($this->coding->summaries(), 'coding', 'coding.user_id', '=', 'users.id')
             ->addSelect(['coding.coding_attempts', 'coding.coding_last_at', 'coding.coding_best_score']);
         foreach (CodingProgressService::EXERCISES as $number => $exercise) {
-            $query->addSelect(["coding.coding_{$number}_attempts", "coding.coding_{$number}_passed",
-                "coding.coding_{$number}_best_score", "coding.coding_{$number}_last_at"]);
+            $query->addSelect([
+                "coding.coding_{$number}_attempts",
+                "coding.coding_{$number}_passed",
+                "coding.coding_{$number}_best_score",
+                "coding.coding_{$number}_last_at"
+            ]);
         }
         $search = $filters['q'] ?? null;
         if ($search !== null && $search !== '') {
@@ -168,7 +172,9 @@ class LearningReportService
         $last = collect([$user->last_attempt_at, $user->final_submitted_at])->filter()->sort()->last();
 
         return [
-            'user' => $user, 'scores' => $scores, 'completed_quizzes' => $available->count(),
+            'user' => $user,
+            'scores' => $scores,
+            'completed_quizzes' => $available->count(),
             'average' => $available->isEmpty() ? null : round($available->avg(), 1),
             'status' => $available->count() === 0 ? 'Belum mengerjakan' : ($available->count() === 6 && $available->min() >= $this->passingScore() ? 'Lulus semua BAB' : 'Belum lulus semua BAB'),
             'last_at' => $last,
@@ -293,7 +299,13 @@ class LearningReportService
                 COALESCE(SUM(CASE WHEN coding.coding_1_passed + coding.coding_2_passed = 0 THEN 1 ELSE 0 END), 0) AS none_passed')
             ->first();
 
-        return collect(['attempted_users', 'exercise_1_completed', 'exercise_2_completed', 'both_completed', 'none_passed'])
+        return collect([
+            'attempted_users',
+            'exercise_1_completed',
+            'exercise_2_completed',
+            'both_completed',
+            'none_passed'
+        ])
             ->mapWithKeys(fn ($key) => [$key => (int) $totals->$key])->all();
     }
 

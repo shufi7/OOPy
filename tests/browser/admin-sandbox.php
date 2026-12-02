@@ -2,8 +2,8 @@
 
 use App\Models\Exercise;
 use App\Models\User;
-use App\Services\ChapterQuizService;
-use App\Services\QuizGradingService;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\QuizGradingService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Contracts\Console\Kernel;
@@ -17,11 +17,16 @@ if ($databaseName !== 'admin-browser.sqlite' && ! preg_match('/^admin-coding-[a-
 }
 $database = $root.'/storage/framework/testing/'.$databaseName;
 foreach ([
-    'APP_ENV' => 'testing', 'APP_DEBUG' => 'true',
+    'APP_ENV' => 'testing',
+    'APP_DEBUG' => 'true',
     'APP_KEY' => 'base64:'.base64_encode(str_repeat('b', 32)),
-    'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $database, 'DB_URL' => '',
-    'SESSION_DRIVER' => 'file', 'SESSION_COOKIE' => 'oopy_admin_browser_test',
-    'CACHE_STORE' => 'array', 'APP_URL' => getenv('OOPY_BASE_URL') ?: 'http://127.0.0.1:8035',
+    'DB_CONNECTION' => 'sqlite',
+    'DB_DATABASE' => $database,
+    'DB_URL' => '',
+    'SESSION_DRIVER' => 'file',
+    'SESSION_COOKIE' => 'oopy_admin_browser_test',
+    'CACHE_STORE' => 'array',
+    'APP_URL' => getenv('OOPY_BASE_URL') ?: 'http://127.0.0.1:8035',
 ] as $name => $value) {
     putenv($name.'='.$value);
     $_ENV[$name] = $_SERVER[$name] = $value;
@@ -52,7 +57,11 @@ touch($database);
 Artisan::call('migrate', ['--force' => true]);
 Artisan::call('db:seed', ['--class' => OopyContentSeeder::class, '--force' => true]);
 Artisan::call('db:seed', ['--class' => CodingExerciseSeeder::class, '--force' => true]);
-$admin = User::create(['name' => 'Administrator Uji', 'email' => 'admin.browser@example.test', 'password' => 'password123']);
+$admin = User::create([
+    'name' => 'Administrator Uji',
+    'email' => 'admin.browser@example.test',
+    'password' => 'password123'
+]);
 $admin->role = 'admin';
 $admin->save();
 $user = User::create(['name' => 'Pelajar Uji', 'email' => 'student.browser@example.test', 'password' => 'password123']);
@@ -68,14 +77,19 @@ $second = Exercise::where('exercise_key', 'coding-latihan-2-multifile-v1')->sole
 foreach (range(1, 23) as $index) {
     $user->exerciseSubmissions()->create([
         'exercise_id' => $index === 23 ? $second->id : $first->id,
-        'code' => 'private-admin-coding-fixture-source', 'output' => 'private-admin-coding-fixture-output',
-        'status' => $index === 1 ? 'passed' : 'failed', 'score' => $index === 1 ? 90 : 70,
+        'code' => 'private-admin-coding-fixture-source',
+        'output' => 'private-admin-coding-fixture-output',
+        'status' => $index === 1 ? 'passed' : 'failed',
+        'score' => $index === 1 ? 90 : 70,
         'submitted_at' => '2026-11-05 00:'.str_pad((string) $index, 2, '0', STR_PAD_LEFT).':00',
     ]);
 }
 $zero = User::create(['name' => '=SUM(1;2)', 'email' => 'zero.browser@example.test', 'password' => 'password123']);
 $zero->exerciseSubmissions()->create([
-    'exercise_id' => $first->id, 'code' => 'private-admin-coding-fixture-source', 'status' => 'error', 'score' => 0,
+    'exercise_id' => $first->id,
+    'code' => 'private-admin-coding-fixture-source',
+    'status' => 'error',
+    'score' => 0,
     'submitted_at' => '2026-11-05 00:24:00',
 ]);
 User::create(['name' => 'Belum Coding', 'email' => 'empty.browser@example.test', 'password' => 'password123']);

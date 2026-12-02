@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Services\GoogleLoginService;
+use App\Services\Auth\GoogleLoginService;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;

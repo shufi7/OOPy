@@ -7,7 +7,7 @@
             <tr>
                 <td class="position">{{ $loop->iteration }}</td>
                 <th scope="row">{{ $row['label'] }}</th>
-                <td class="score">{{ \App\Services\CertificateTranscriptService::score($row['score']) }}</td>
+                <td class="score">{{ \App\Services\Certification\CertificateTranscriptService::score($row['score']) }}</td>
                 <td>{{ $row['status'] }}</td>
             </tr>
         @endforeach

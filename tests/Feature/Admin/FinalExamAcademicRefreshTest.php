@@ -21,12 +21,14 @@ class FinalExamAcademicRefreshTest extends TestCase
     {
         $this->seed(OopyContentSeeder::class);
         $quiz = Quiz::where('type', 'final_exam')->firstOrFail();
-        $baseline = (require resource_path('evaluasi/baseline-2026-11-12.php'))['questions'];
+        $baseline = (require resource_path('evaluasi/question-baseline-2026-11-12.php'))['questions'];
         foreach ($quiz->questions as $index => $q) {
             $old = $baseline[$index];
             $q->update([
-                'question_text' => $old['question'], 'code_snippet' => $old['code'] ?? null,
-                'options' => $old['options'] ?? null, 'correct_answer' => (string) ($old['answer'] ?? $old['correct']),
+                'question_text' => $old['question'],
+                'code_snippet' => $old['code'] ?? null,
+                'options' => $old['options'] ?? null,
+                'correct_answer' => (string) ($old['answer'] ?? $old['correct']),
                 'explanation' => null,
             ]);
         }
@@ -99,8 +101,10 @@ class FinalExamAcademicRefreshTest extends TestCase
         $target = (require resource_path('materi/evaluasi-akhir.php'))['questions'][0];
         $q = $quiz->questions->first();
         $q->update([
-            'question_text' => $target['question'], 'code_snippet' => $target['code'],
-            'options' => $target['options'], 'correct_answer' => (string) $target['correct'],
+            'question_text' => $target['question'],
+            'code_snippet' => $target['code'],
+            'options' => $target['options'],
+            'correct_answer' => (string) $target['correct'],
             'explanation' => $target['explanation'],
         ]);
         $this->artisan('oopy:refresh-final-exam', ['--apply' => true, '--revision' => $revision])->assertFailed();

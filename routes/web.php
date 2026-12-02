@@ -3,13 +3,13 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\CodingController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EditorController;
-use App\Http\Controllers\EvaluasiAkhirController;
+use App\Http\Controllers\Coding\CodingController;
+use App\Http\Controllers\Coding\EditorController;
+use App\Http\Controllers\Evaluation\EvaluasiAkhirController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MateriController;
-use App\Http\Controllers\QuizController;
+use App\Http\Controllers\Learning\DashboardController;
+use App\Http\Controllers\Learning\MateriController;
+use App\Http\Controllers\Learning\QuizController;
 use App\Http\Middleware\EnsureChapterUnlocked;
 use Illuminate\Support\Facades\Route;
 

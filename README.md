@@ -39,7 +39,7 @@ php artisan serve
 
 `DatabaseSeeder` memanggil katalog materi/latihan dan seeder Coding. Akun pengguna dibuat melalui registrasi. Untuk workspace existing, pertahankan `.env`, key, dan database yang sudah ada; tinjau migration sebelum menjalankannya. Jangan menimpa konfigurasi atau melakukan reset data sebagai bagian instalasi ulang.
 
-Promosi akun lokal menjadi admin tersedia melalui `php artisan oopy:promote-admin alamat-email-akun`. Rincian otorisasi dan seeder development terpisah ada pada [panduan Admin](docs/ADMIN_PANEL.md). Nilai kredensial lokal tidak dicantumkan dalam panduan ini.
+Promosi akun lokal menjadi admin tersedia melalui `php artisan oopy:promote-admin alamat-email-akun`. Rincian otorisasi dan seeder development terpisah ada pada [panduan Admin](docs/admin-panel.md). Nilai kredensial lokal tidak dicantumkan dalam panduan ini.
 
 Halaman utama menggunakan aset `public/`. Jika mengerjakan entry Vite yang sudah ada, gunakan `npm install` lalu `npm run dev` atau `npm run build`. Entry Vite dan dependensinya tetap merupakan bagian proyek.
 
@@ -62,7 +62,7 @@ Jalankan pada terminal PowerShell tersendiri:
 
 Launcher development memakai listener loopback; Laravel berkomunikasi dengan gateway tersebut. Jika konfigurasi lokal berubah, jalankan `php artisan config:clear`. Hentikan gateway dengan Ctrl+C. Jangan menjalankan `sandbox.py` langsung pada host untuk menilai source pengguna.
 
-Detail kontrak API, batas sandbox, kegagalan grader, dan troubleshooting ada di [docs/coding.md](docs/coding.md). [Laporan aktivasi](docs/coding-grader-activation-2026-10-22.md) dan [laporan rubrik](docs/coding-grader-rubric-2026-10-22.md) memuat bukti pengujian pada tanggal masing-masing.
+Detail kontrak API, batas sandbox, dan troubleshooting ada di [panduan Coding](docs/coding.md).
 
 ## Pengujian
 
@@ -76,23 +76,25 @@ git diff --check
 
 Suite PHP menggunakan konfigurasi [phpunit.xml](phpunit.xml). JavaScript mencakup pemeriksaan latihan Python dan memerlukan interpreter Python yang dapat ditemukan oleh harness. Tes grader Python dan opt-in integrasi Docker dijelaskan pada [panduan Coding](docs/coding.md).
 
-Regresi browser tersedia di [tests/browser](tests/browser): Coding, Dashboard Pengguna, dan Admin. Suite membutuhkan Playwright serta browser yang sesuai; dependensi QA tersebut belum dideklarasikan pada `package.json`. Ikuti pengaturan fixture dalam laporan fitur dan gunakan database testing terpisah. Suite browser yang menulis fixture tidak ditujukan ke database pengguna.
-
-Baseline cleanup 5 November 2026: PHP **193 lulus, 2 gagal**, JavaScript **21 lulus**. Dua kegagalan existing berada pada `LearningDatabaseTest` dan `MateriTest`; rinciannya tersedia pada [laporan cleanup](docs/maintenance/cleanup-2026-11-05.md).
+Regresi browser di [tests/browser](tests/browser) memerlukan Playwright, browser yang sesuai, dan database pengujian terpisah. Simpan tangkapan layar dan hasil QA lokal di `storage/framework/testing/`.
 
 ## Struktur proyek
 
 | Direktori / file | Isi |
 | --- | --- |
-| `app/` | Controller, model, middleware, dan service termasuk agregasi progres |
+| `app/Models/` | Model Eloquent dan relasi data |
+| `resources/views/` | View Blade yang dikelompokkan per fitur |
+| `app/Http/Controllers/` | Controller untuk Admin, Auth, Certification, Coding, Evaluation, dan Learning. Controller beranda dan kelas dasar berada di direktori ini. |
+| `app/Http/Requests/`, `app/Http/Middleware/` | Validasi request dan middleware |
+| `app/Services/` | Logika aplikasi yang dikelompokkan menurut fitur |
+| `app/Console/`, `app/Policies/`, `app/Providers/`, `app/View/` | Perintah Artisan, policy, service provider, dan kelas komponen Blade |
 | `bootstrap/`, `config/`, `routes/` | Bootstrap Laravel, konfigurasi, dan route |
 | `database/` | Migration, factory, dan seeder |
-| `resources/` | Blade, katalog materi, dan entry Vite |
+| `resources/` | Katalog materi, latihan, evaluasi, dan entry Vite |
 | `public/` | Entry HTTP dan aset aplikasi |
 | `services/coding-grader/` | Gateway dan sandbox Docker untuk penilaian Coding |
 | `tests/` | Pengujian PHP, JavaScript, Python pendukung, dan browser |
-| `docs/` | Panduan fitur, laporan integrasi, evidence, dan pemeliharaan |
-| `anti-slop/` | Arsip audit desain, implementasi fondasi, dan evidence |
+| `docs/` | Panduan pengoperasian, pengembangan fitur, dan integrasi |
 | `storage/`, `bootstrap/cache/` | Data runtime/cache lokal; pertahankan aturan ignore per direktori |
 | `vendor/`, `node_modules/` | Dependensi lokal yang diabaikan Git |
 | `DESIGN.md` | Pedoman desain proyek |
@@ -105,6 +107,4 @@ Pembayaran tersedia dalam mode Sandbox. Upgrade nama dan transkrip memerlukan mi
 
 ## Dokumentasi
 
-Mulai dari [indeks dokumentasi](docs/README.md). Integrasi terbaru dibahas dalam [Coding ke Dashboard Pengguna](docs/coding-dashboard-2026-11-05.md) dan [Coding ke Panel Admin](docs/admin-coding-2026-11-05.md). Arah visual tetap mengikuti [DESIGN.md](DESIGN.md).
-
-[Audit cleanup](docs/maintenance/cleanup-2026-11-05-audit.md) menjelaskan klasifikasi SAFE/REVIEW/KEEP. [Manifest screenshot regresi](anti-slop/evidence/stage-2/foundation-regression/README.md) memetakan salinan yang dideduplikasi ke bukti kanonis.
+Mulai dari [indeks dokumentasi](docs/README.md). Pedoman visual dan rencana UX tersedia di [DESIGN.md](DESIGN.md) dan [rencana UX OOPy](ux-improvement-plan.md).

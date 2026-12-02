@@ -1,6 +1,6 @@
 # Progres kuis BAB 1–6
 
-> Cakupan historis: dokumen tahap progres kuis. Batas pekerjaan dan angka tes di bawah mencatat keadaan saat tahap ini dibuat. Perkembangan berikutnya ada di [integrasi Dashboard](coding-dashboard-2026-11-05.md), [integrasi Admin](admin-coding-2026-11-05.md), dan [indeks dokumentasi](README.md).
+> Cakupan historis: dokumen tahap progres kuis. Batas pekerjaan dan angka tes di bawah mencatat keadaan saat tahap ini dibuat. Lihat [indeks dokumentasi](README.md) untuk panduan fitur saat ini.
 
 Kuis resmi memakai authentication session Laravel, penilaian server dan database
 existing. Tidak ada tabel/model duplikat, best_score column, perubahan
@@ -181,11 +181,11 @@ node --test tests/js/*.test.js
 node --check public/js/oopy-quiz.js
 php artisan route:list
 php artisan migrate:status
-php vendor/bin/pint --test bootstrap/app.php app/Services app/Policies app/Http/Requests/Quiz app/Http/Controllers/QuizController.php app/Http/Controllers/MateriController.php config/quiz.php database/seeders/OopyContentSeeder.php routes/web.php tests/Feature/Quiz tests/Feature/MateriTest.php
+php vendor/bin/pint --test bootstrap/app.php app/Services app/Policies app/Http/Requests/Quiz app/Http/Controllers/Learning/QuizController.php app/Http/Controllers/Learning/MateriController.php config/quiz.php database/seeders/OopyContentSeeder.php routes/web.php tests/Feature/Quiz tests/Feature/MateriTest.php
 git diff --check
 node tests/browser/quiz.mjs
 node tests/browser/material.mjs
-node tests/browser/chapters.mjs
+node tests/browser/chapter-fixtures.mjs
 ```
 
 Browser scripts harus diarahkan ke server pengujian terpisah yang telah migrate
@@ -193,7 +193,7 @@ dan seed katalog. Jangan arahkan ke database produksi/akun nyata: script membuat
 akun dengan credential acak dan riwayat kuis. Feature tests memakai SQLite
 in-memory sesuai phpunit.xml. Browser memakai SQLite file terpisah dengan env
 proses; `.env` aplikasi tidak diubah. Fixture jawaban dibaca lewat PHP CLI lokal
-oleh test runner, bukan dari page/HTTP. `chapters.mjs` merupakan modul fixture,
+oleh test runner, bukan dari page/HTTP. `chapter-fixtures.mjs` merupakan modul fixture,
 bukan suite assertion mandiri. `OOPY_ASSET_CACHE` opsional dapat menunjuk cache
 Bootstrap/font asli ketika akses CDN browser dibatasi.
 
@@ -215,7 +215,7 @@ Bootstrap/font asli ketika akses CDN browser dibatasi.
 | Browser resilience | Koneksi submit terputus tidak menampilkan kelulusan; retry mempertahankan jawaban; loading/double-submit lulus. Snapshot progres lama yang datang setelah completion dan Coba Lagi tidak mengunci ulang Next. Dijalankan ulang setelah normalisasi kode terakhir. |
 | Browser material.mjs | Lulus penuh: BAB 1–6, sidebar/manual collapse/anchor/history/focus/no-JS, Monaco/Pyodide asli, submit/reset latihan, satu worker/loader, BAB 6 menuju intro BAB 7. |
 | Browser material.mjs --sidebar-only | Keenam BAB pada seluruh lima ukuran lulus tanpa page error. |
-| chapters.mjs | Modul kontrak/fixture berhasil dimuat; assertion memakai fixture tersebut di quiz/material tests. |
+| chapter-fixtures.mjs | Modul kontrak/fixture berhasil dimuat; assertion memakai fixture tersebut di quiz/material tests. |
 
 Feature tests memakai SQLite in-memory. Akun/riwayat browser hanya dibuat pada
 SQLite testing terpisah. Bootstrap/font asli memakai cache pengujian; regresi

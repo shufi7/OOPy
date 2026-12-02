@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleCertificatePasswordController;
-use App\Http\Controllers\CertificateIdentityController;
-use App\Http\Controllers\CertificationController;
+use App\Http\Controllers\Certification\CertificateIdentityController;
+use App\Http\Controllers\Certification\CertificationController;
 use App\Http\Middleware\CertificateNoStore;
 use Illuminate\Support\Facades\Route;
 

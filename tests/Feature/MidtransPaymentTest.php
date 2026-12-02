@@ -7,10 +7,10 @@ use App\Models\CertificatePaymentAttempt;
 use App\Models\FinalExamAttempt;
 use App\Models\User;
 use App\Services\Admin\UserDeletionService;
-use App\Services\CertificateIssuanceService;
-use App\Services\CertificatePdfService;
-use App\Services\MidtransGateway;
-use App\Services\MidtransPaymentService;
+use App\Services\Certification\CertificateIssuanceService;
+use App\Services\Certification\CertificatePdfService;
+use App\Services\Certification\MidtransGateway;
+use App\Services\Certification\MidtransPaymentService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -32,9 +32,13 @@ class MidtransPaymentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['midtrans.is_production' => false, 'midtrans.server_key' => self::KEY,
-            'midtrans.client_key' => 'SB-Mid-client-test-fixture-only', 'midtrans.signature_secret_key' => 'different-test-signature-secret',
-            'midtrans.merchant_id' => 'TEST-MERCHANT']);
+        config([
+            'midtrans.is_production' => false,
+            'midtrans.server_key' => self::KEY,
+            'midtrans.client_key' => 'SB-Mid-client-test-fixture-only',
+            'midtrans.signature_secret_key' => 'different-test-signature-secret',
+            'midtrans.merchant_id' => 'TEST-MERCHANT'
+        ]);
         Http::preventStrayRequests();
     }
 
@@ -51,8 +55,10 @@ class MidtransPaymentTest extends TestCase
 
     private function snap(): void
     {
-        $this->fake([MidtransGateway::SNAP_URL => Http::response(['token' => 'sandbox-fixture-token-123456',
-            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/sandbox-fixture-token-123456'])]);
+        $this->fake([MidtransGateway::SNAP_URL => Http::response([
+            'token' => 'sandbox-fixture-token-123456',
+            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/sandbox-fixture-token-123456'
+        ])]);
     }
 
     private function fake(array|callable $callbacks): void
@@ -74,15 +80,24 @@ class MidtransPaymentTest extends TestCase
     private function confirmName(User $user, ?string $name = null): void
     {
         $this->actingAs($user)->post('/sertifikasi/nama/konfirmasi', [
-            'confirmed_name' => $name ?? $user->name, 'name_confirmed' => '1',
+            'confirmed_name' => $name ?? $user->name,
+            'name_confirmed' => '1',
         ])->assertRedirect('/sertifikasi#nama-sertifikat')->assertSessionHasNoErrors();
     }
 
     private function data(CertificatePaymentAttempt $attempt, string $status = 'settlement', array $changes = []): array
     {
-        return array_replace(['order_id' => $attempt->order_number, 'gross_amount' => '24999.00', 'currency' => 'IDR',
-            'transaction_id' => 'transaction-fixture-123', 'merchant_id' => 'TEST-MERCHANT', 'payment_type' => 'qris',
-            'status_code' => $status === 'pending' ? '201' : '200', 'transaction_status' => $status, 'fraud_status' => 'accept'], $changes);
+        return array_replace([
+            'order_id' => $attempt->order_number,
+            'gross_amount' => '24999.00',
+            'currency' => 'IDR',
+            'transaction_id' => 'transaction-fixture-123',
+            'merchant_id' => 'TEST-MERCHANT',
+            'payment_type' => 'qris',
+            'status_code' => $status === 'pending' ? '201' : '200',
+            'transaction_status' => $status,
+            'fraud_status' => 'accept'
+        ], $changes);
     }
 
     private function mockStatus(CertificatePaymentAttempt $attempt, array $data): void
@@ -128,8 +143,18 @@ class MidtransPaymentTest extends TestCase
 
     public static function hostileInput(): array
     {
-        return [['amount', 1], ['gross_amount', 1], ['currency', 'USD'], ['user_id', 999], ['order_id', 'forged'],
-            ['status', 'paid'], ['transaction_status', 'settlement'], ['mode', 'production'], ['program_key', 'forged'], ['sandbox_confirmed', false]];
+        return [
+            ['amount', 1],
+            ['gross_amount', 1],
+            ['currency', 'USD'],
+            ['user_id', 999],
+            ['order_id', 'forged'],
+            ['status', 'paid'],
+            ['transaction_status', 'settlement'],
+            ['mode', 'production'],
+            ['program_key', 'forged'],
+            ['sandbox_confirmed', false]
+        ];
     }
 
     #[DataProvider('hostileInput')]
@@ -182,14 +207,16 @@ class MidtransPaymentTest extends TestCase
         foreach (['vtweb/token-123456789', 'v2/vtweb/token-123456789', 'v4/redirection/token-123456789'] as $path) {
             $this->assertTrue($gateway->safeRedirect('https://app.sandbox.midtrans.com/snap/'.$path));
         }
-        foreach (['https://app.midtrans.com/snap/v4/redirection/token-123456789',
+        foreach ([
+            'https://app.midtrans.com/snap/v4/redirection/token-123456789',
             'http://app.sandbox.midtrans.com/snap/v4/redirection/token-123456789',
             'https://app.sandbox.midtrans.com.example.test/snap/v4/redirection/token-123456789',
             'https://user@app.sandbox.midtrans.com/snap/v4/redirection/token-123456789',
             'https://app.sandbox.midtrans.com:8443/snap/v4/redirection/token-123456789',
             'https://app.sandbox.midtrans.com/snap/v4/redirection/token-123456789?url=https://example.test',
             'https://app.sandbox.midtrans.com/snap/v4/redirection/../other',
-            'https://app.sandbox.midtrans.com/other/token-123456789'] as $url) {
+            'https://app.sandbox.midtrans.com/other/token-123456789'
+        ] as $url) {
             $this->assertFalse($gateway->safeRedirect($url));
         }
     }
@@ -220,8 +247,11 @@ class MidtransPaymentTest extends TestCase
     {
         $user = $this->student();
         $this->confirmName($user);
-        foreach ([[500, []], [201, ['token' => 'short', 'redirect_url' => 'https://example.test/']],
-            [201, ['token' => 'sandbox-fixture-token-123456', 'redirect_url' => 'https://app.midtrans.com/snap/vtweb/test']]] as [$code, $data]) {
+        foreach ([
+            [500, []],
+            [201, ['token' => 'short', 'redirect_url' => 'https://example.test/']],
+            [201, ['token' => 'sandbox-fixture-token-123456', 'redirect_url' => 'https://app.midtrans.com/snap/vtweb/test']]
+        ] as [$code, $data]) {
             $this->fake([MidtransGateway::SNAP_URL => Http::response($data, $code)]);
             $response = $this->actingAs($user)->postJson('/sertifikasi/payments', ['sandbox_confirmed' => true]);
             $this->assertContains($response->status(), [502, 503]);
@@ -243,8 +273,14 @@ class MidtransPaymentTest extends TestCase
 
     public static function invalidStatuses(): array
     {
-        return [['gross_amount', '1.00'], ['gross_amount', '2499900'], ['currency', 'USD'],
-            ['merchant_id', 'OTHER-MERCHANT'], ['order_id', 'other-order'], ['transaction_status', 'unknown']];
+        return [
+            ['gross_amount', '1.00'],
+            ['gross_amount', '2499900'],
+            ['currency', 'USD'],
+            ['merchant_id', 'OTHER-MERCHANT'],
+            ['order_id', 'other-order'],
+            ['transaction_status', 'unknown']
+        ];
     }
 
     #[DataProvider('invalidStatuses')]
@@ -259,10 +295,17 @@ class MidtransPaymentTest extends TestCase
 
     public static function paymentStates(): array
     {
-        return [['pending', 'accept', 'qris', false], ['settlement', 'accept', 'qris', true],
-            ['capture', 'accept', 'credit_card', true], ['capture', 'challenge', 'credit_card', false],
-            ['settlement', 'deny', 'qris', false], ['deny', 'accept', 'qris', false], ['expire', 'accept', 'qris', false],
-            ['cancel', 'accept', 'qris', false], ['failure', 'accept', 'qris', false]];
+        return [
+            ['pending', 'accept', 'qris', false],
+            ['settlement', 'accept', 'qris', true],
+            ['capture', 'accept', 'credit_card', true],
+            ['capture', 'challenge', 'credit_card', false],
+            ['settlement', 'deny', 'qris', false],
+            ['deny', 'accept', 'qris', false],
+            ['expire', 'accept', 'qris', false],
+            ['cancel', 'accept', 'qris', false],
+            ['failure', 'accept', 'qris', false]
+        ];
     }
 
     #[DataProvider('paymentStates')]
@@ -292,7 +335,12 @@ class MidtransPaymentTest extends TestCase
     public function test_an_active_creation_lease_rejects_double_click_without_another_provider_request(): void
     {
         $attempt = $this->start($this->student());
-        $attempt->update(['snap_token' => null, 'redirect_url' => null, 'status' => 'creating', 'request_started_at' => now()]);
+        $attempt->update([
+            'snap_token' => null,
+            'redirect_url' => null,
+            'status' => 'creating',
+            'request_started_at' => now()
+        ]);
         $this->postJson('/sertifikasi/payments', ['sandbox_confirmed' => true])->assertStatus(409);
         Http::assertSentCount(1);
         $this->assertDatabaseCount('certificate_payment_attempts', 1);
@@ -400,8 +448,10 @@ class MidtransPaymentTest extends TestCase
         $this->mockStatus($attempt, $this->data($attempt, 'expire'));
         $this->notify($attempt, $this->data($attempt, 'expire'))->assertOk();
         $this->snap();
-        $this->fake([MidtransGateway::STATUS_URL.'*' => Http::response($this->data($attempt, 'expire')),
-            MidtransGateway::SNAP_URL => Http::response(['token' => 'new-sandbox-fixture-token-123', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/new-sandbox-fixture-token-123'])]);
+        $this->fake([
+            MidtransGateway::STATUS_URL.'*' => Http::response($this->data($attempt, 'expire')),
+            MidtransGateway::SNAP_URL => Http::response(['token' => 'new-sandbox-fixture-token-123', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/new-sandbox-fixture-token-123'])
+        ]);
         $this->postJson('/sertifikasi/payments', ['sandbox_confirmed' => true])->assertOk();
         $this->assertDatabaseCount('certificate_orders', 1);
         $this->assertDatabaseCount('certificate_payment_attempts', 2);
@@ -561,7 +611,12 @@ class MidtransPaymentTest extends TestCase
         $original = $certificate->getAttributes();
         $qr = app(CertificatePdfService::class)->qrDataUri($certificate);
         $url = route('certification.name.correct', $certificate->public_id);
-        $payload = ['participant_name' => 'Dian Élise O’Rana', 'password' => 'password', 'name_confirmed' => '1', 'name_revision' => '0'];
+        $payload = [
+            'participant_name' => 'Dian Élise O’Rana',
+            'password' => 'password',
+            'name_confirmed' => '1',
+            'name_revision' => '0'
+        ];
 
         $this->get('/sertifikasi')->assertSee('Periksa atau ganti nama sertifikat')->assertSee($certificate->participant_name);
         $this->post($url, $payload)->assertRedirect('/sertifikasi#nama-sertifikat')->assertSessionHasNoErrors();
@@ -604,7 +659,12 @@ class MidtransPaymentTest extends TestCase
         $this->notify($attempt, $this->data($attempt))->assertOk();
         $certificate = Certificate::sole();
         $url = route('certification.name.correct', $certificate->public_id);
-        $payload = ['participant_name' => 'Nama Baru', 'password' => 'password', 'name_confirmed' => '1', 'name_revision' => '0'];
+        $payload = [
+            'participant_name' => 'Nama Baru',
+            'password' => 'password',
+            'name_confirmed' => '1',
+            'name_revision' => '0'
+        ];
 
         $this->post($url, array_replace($payload, ['password' => 'wrong-secret']))
             ->assertRedirect('/sertifikasi#nama-sertifikat')
@@ -627,7 +687,12 @@ class MidtransPaymentTest extends TestCase
         $certificate = Certificate::sole();
         $certificate->update(['transcript_snapshot' => null]);
         $url = route('certification.name.correct', $certificate->public_id);
-        $payload = ['participant_name' => 'Nama Arsip Terkoreksi', 'password' => 'password', 'name_confirmed' => '1', 'name_revision' => '0'];
+        $payload = [
+            'participant_name' => 'Nama Arsip Terkoreksi',
+            'password' => 'password',
+            'name_confirmed' => '1',
+            'name_revision' => '0'
+        ];
         $this->post($url, $payload)->assertSessionHasNoErrors();
         $pdf = $this->get(route('certificates.download', $certificate->public_id))->assertOk()->getContent();
         $this->assertSame(1, preg_match_all('~/Type\s*/Page\b~', $pdf));

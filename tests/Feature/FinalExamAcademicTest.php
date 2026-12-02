@@ -7,7 +7,7 @@ use App\Models\FinalExamAttempt;
 use App\Models\Quiz;
 use App\Models\User;
 use App\Services\Admin\QuestionBankService;
-use App\Services\FinalExamCodeAnswer;
+use App\Services\Evaluation\FinalExamCodeAnswer;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;

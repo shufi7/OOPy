@@ -80,7 +80,10 @@ self.onmessage = async ({ data }) => {
     if (!['run', 'check'].includes(data.type) || busy) return;
     busy = true;
     await ready;
-    if (!runtime || !executeProject) { busy = false; return; }
+    if (!runtime || !executeProject) {
+        busy = false;
+        return;
+    }
     currentRequest = data.id;
     outputLength = 0;
     outputLimited = false;

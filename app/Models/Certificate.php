@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\MidtransPaymentService;
+use App\Services\Certification\MidtransPaymentService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,8 +21,13 @@ class Certificate extends Model
 
     protected function casts(): array
     {
-        return ['user_id' => 'integer', 'order_id' => 'integer', 'completed_at' => 'datetime', 'issued_at' => 'datetime',
-            'transcript_snapshot' => 'array'];
+        return [
+            'user_id' => 'integer',
+            'order_id' => 'integer',
+            'completed_at' => 'datetime',
+            'issued_at' => 'datetime',
+            'transcript_snapshot' => 'array'
+        ];
     }
 
     public function user(): BelongsTo

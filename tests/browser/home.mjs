@@ -42,21 +42,47 @@ const layout = async state => {
             const main = document.querySelector('main');
             const links = [...main.querySelectorAll('a')].filter(element => element.checkVisibility()).map(element => {
                 const r = element.getBoundingClientRect();
-                return { text: element.textContent.trim(), width: r.width, height: r.height, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+                return {
+                    text: element.textContent.trim(),
+                    width: r.width,
+                    height: r.height,
+                    left: r.left,
+                    right: r.right,
+                    top: r.top,
+                    bottom: r.bottom
+                };
             });
             const rect = selector => {
                 const element = typeof selector === 'string' ? document.querySelector(selector) : selector;
                 const r = element?.getBoundingClientRect();
-                return r && { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+                return r && {
+                    left: r.left,
+                    right: r.right,
+                    top: r.top,
+                    bottom: r.bottom,
+                    width: r.width,
+                    height: r.height
+                };
             };
-            return { width: innerWidth, scroll: document.documentElement.scrollWidth, font: getComputedStyle(document.body).fontFamily,
-                title: rect('h1'), titleSize: parseFloat(getComputedStyle(document.querySelector('h1')).fontSize),
-                description: rect('.hero-description'), actions: rect('.home-actions'), logo: rect('.hero-logo'),
-                journey: rect('.home-learning'), steps: [...document.querySelectorAll('.home-step')].map(rect),
+            return {
+                width: innerWidth,
+                scroll: document.documentElement.scrollWidth,
+                font: getComputedStyle(document.body).fontFamily,
+                title: rect('h1'),
+                titleSize: parseFloat(getComputedStyle(document.querySelector('h1')).fontSize),
+                description: rect('.hero-description'),
+                actions: rect('.home-actions'),
+                logo: rect('.hero-logo'),
+                journey: rect('.home-learning'),
+                steps: [...document.querySelectorAll('.home-step')].map(rect),
                 arrows: [...document.querySelectorAll('.home-step-arrow')].filter(el => el.checkVisibility()).map(rect),
-                features: rect('.home-features'), progress: rect('.home-account-note'), footer: rect('.site-footer'),
+                features: rect('.home-features'),
+                progress: rect('.home-account-note'),
+                footer: rect('.site-footer'),
                 clippedText: [...main.querySelectorAll('h1,h2:not(.visually-hidden),h3,p,dt,dd')]
-                    .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent), links };
+                    .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent),
+                links
+            };
         });
         results.layouts.push({ state, ...data });
         assert.ok(data.scroll <= width + 1, `${state}: overflow at ${width}`);
@@ -91,7 +117,11 @@ const layout = async state => {
                 assert.ok(data.features.right <= data.progress.left, `${state} ${width}: panels overlap`);
             }
         }
-        if (directory) await page.screenshot({ path: join(directory, `${baseline ? 'before' : 'after'}-${state}-${width}.png`), fullPage: true, animations: 'disabled' });
+        if (directory) await page.screenshot({
+            path: join(directory, `${baseline ? 'before' : 'after'}-${state}-${width}.png`),
+            fullPage: true,
+            animations: 'disabled'
+        });
     }
     console.log(`PASS ${baseline ? 'baseline' : 'home'} ${state}: ${widths.length} widths, typography and no overflow`);
 };
@@ -100,17 +130,25 @@ const reflow = async state => {
     await page.setViewportSize({ width: 720, height: 500 });
     await settle();
     const data = await page.evaluate(() => ({
-        width: innerWidth, scroll: document.documentElement.scrollWidth,
+        width: innerWidth,
+        scroll: document.documentElement.scrollWidth,
         clipped: [...document.querySelectorAll('main h1,main h2:not(.visually-hidden),main h3,main p,main dt,main dd')]
             .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent),
         mobileMenu: document.querySelector('.navbar-toggler').checkVisibility(),
-        controls: [...document.querySelectorAll('.oopy-home a')].map(el => ({ width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })),
+        controls: [...document.querySelectorAll('.oopy-home a')].map(el => ({
+            width: el.getBoundingClientRect().width,
+            height: el.getBoundingClientRect().height
+        })),
     }));
     assert.ok(data.scroll <= data.width + 1 && data.mobileMenu);
     assert.deepEqual(data.clipped, []);
     data.controls.forEach(control => assert.ok(control.width >= 44 && control.height >= 44));
     results.layouts.push({ state, reflow: '1440px at 200% equivalent', ...data });
-    if (directory) await page.screenshot({ path: join(directory, `after-${state}-200-percent-reflow.png`), fullPage: true, animations: 'disabled' });
+    if (directory) await page.screenshot({
+        path: join(directory, `after-${state}-200-percent-reflow.png`),
+        fullPage: true,
+        animations: 'disabled'
+    });
     console.log(`PASS ${state}: equivalent 200% zoom reflow at 720 CSS pixels`);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await settle();
@@ -120,7 +158,10 @@ const rgb = value => {
     return value.startsWith('color(srgb') ? values.map((v, i) => i < 3 ? v * 255 : v) : values;
 };
 const luminance = value => {
-    const c = rgb(value).slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+    const c = rgb(value).slice(0, 3).map(v => {
+        v /= 255;
+        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+    });
     return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
 };
 const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
@@ -130,7 +171,13 @@ const auditText = async () => {
             const style = getComputedStyle(element);
             let background = style.backgroundColor;
             for (let node = element.parentElement; background === 'rgba(0, 0, 0, 0)' && node; node = node.parentElement) background = getComputedStyle(node).backgroundColor;
-            return { text: element.textContent.trim(), color: style.color, background, size: parseFloat(style.fontSize), weight: parseInt(style.fontWeight) };
+            return {
+                text: element.textContent.trim(),
+                color: style.color,
+                background,
+                size: parseFloat(style.fontSize),
+                weight: parseInt(style.fontWeight)
+            };
         }));
     for (const pair of pairs) {
         const minimum = pair.size >= 24 || (pair.size >= 18.667 && pair.weight >= 700) ? 3 : 4.5;
@@ -166,9 +213,21 @@ try {
                 await page.mouse.move(0, 0);
                 if (state === 'hover' || state === 'active') await control.hover();
                 if (state === 'active') await page.mouse.down();
-                if (state === 'focus') { await control.focus(); await page.keyboard.press('ArrowRight'); }
+                if (state === 'focus') {
+                    await control.focus();
+                    await page.keyboard.press('ArrowRight');
+                }
                 await control.evaluate(element => element.getAnimations().forEach(animation => animation.finish()));
-                const colors = await control.evaluate(element => { const s = getComputedStyle(element); return { color: s.color, background: s.backgroundColor, outline: s.outlineColor, outlineWidth: s.outlineWidth, focus: element.matches(':focus-visible') }; });
+                const colors = await control.evaluate(element => {
+                    const s = getComputedStyle(element);
+                    return {
+                        color: s.color,
+                        background: s.backgroundColor,
+                        outline: s.outlineColor,
+                        outlineWidth: s.outlineWidth,
+                        focus: element.matches(':focus-visible')
+                    };
+                });
                 const contrast = ratio(colors.color, colors.background);
                 results.colors.push({ text: `${name} ${state}`, ...colors, ratio: contrast, minimum: 4.5 });
                 assert.ok(contrast >= 4.5);
@@ -176,7 +235,10 @@ try {
                     assert.ok(colors.focus && parseFloat(colors.outlineWidth) >= 2);
                     assert.ok(ratio(colors.outline, 'rgb(246,251,249)') >= 3);
                 }
-                if (state === 'active') { await page.mouse.move(0, 0); await page.mouse.up(); }
+                if (state === 'active') {
+                    await page.mouse.move(0, 0);
+                    await page.mouse.up();
+                }
             }
         }
         await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -190,18 +252,27 @@ try {
         assert.equal(await offset(), -1);
         await page.mouse.down();
         assert.equal(await offset(), 2);
-        await page.mouse.move(0, 0); await page.mouse.up();
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
         await page.emulateMedia({ reducedMotion: 'reduce' });
         assert.equal(await primary.evaluate(el => getComputedStyle(el).transform), 'none');
         await clickLink('Mulai Belajar', '/materi');
         await clickLink('Latihan Coding', '/coding');
         await clickLink('Masuk ke akun', '/login');
-        for (const [name, path] of [['OOPy', '/'], ['Beranda', '/'], ['Materi', '/materi'], ['Coding', '/coding'], ['Masuk', '/login'], ['Daftar', '/register']]) {
+        for (const [name, path] of [
+            ['OOPy', '/'],
+            ['Beranda', '/'],
+            ['Materi', '/materi'],
+            ['Coding', '/coding'],
+            ['Masuk', '/login'],
+            ['Daftar', '/register']
+        ]) {
             await clickLink(name, path);
         }
         await page.setViewportSize({ width: 390, height: 1000 });
         const menu = page.getByRole('button', { name: 'Buka menu navigasi' });
-        await menu.focus(); await page.keyboard.press('Enter');
+        await menu.focus();
+        await page.keyboard.press('Enter');
         await page.locator('#navbarOOPy.show').waitFor();
         await page.getByRole('link', { name: 'Materi', exact: true }).click();
         await page.waitForURL(url => url.pathname === '/materi');
@@ -217,7 +288,8 @@ try {
         await clickLink('Latihan Coding', '/coding');
         await clickLink('Buka Dashboard', '/dashboard');
         await page.setViewportSize({ width: 390, height: 1000 });
-        await menu.focus(); await page.keyboard.press('Enter');
+        await menu.focus();
+        await page.keyboard.press('Enter');
         await page.locator('#navbarOOPy.show').waitFor();
         await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
         await page.waitForURL(url => url.pathname === '/dashboard');
@@ -227,7 +299,8 @@ try {
         await page.setViewportSize({ width: 1440, height: 1000 });
         await clickLink('Dashboard', '/dashboard');
         const account = page.locator('#oopyAccountMenu');
-        await account.focus(); await page.keyboard.press('Enter');
+        await account.focus();
+        await page.keyboard.press('Enter');
         await page.locator('.oopy-account-menu.show').waitFor();
         await page.keyboard.press('Escape');
         assert.equal(await account.getAttribute('aria-expanded'), 'false');
@@ -243,7 +316,9 @@ try {
         console.log('PASS home: real CTA destinations for guests/accounts, contrast, keyboard, logo and reduced motion');
     }
 } catch (error) {
-    results.status = 'FAIL'; results.failure = error.stack; throw error;
+    results.status = 'FAIL';
+    results.failure = error.stack;
+    throw error;
 } finally {
     if (directory) await writeFile(join(directory, `${baseline ? 'before' : 'after'}-results.json`), JSON.stringify(results, null, 2));
     await browser.close();

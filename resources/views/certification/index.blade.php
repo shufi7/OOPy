@@ -5,7 +5,7 @@
 @php
     $ready = $certificate?->isDownloadable() ?? false;
     $canIssue = $eligibility && ($eligibility['eligible'] || $identity['locked']) && ! $certificate;
-    $archivedCaptureDate = \App\Services\CertificateTranscriptService::archivedCaptureDate($transcript);
+    $archivedCaptureDate = \App\Services\Certification\CertificateTranscriptService::archivedCaptureDate($transcript);
 @endphp
 <header class="certification-header certification-page-header">
     <a class="certification-back" href="{{ auth()->check() ? route('dashboard') : route('home') }}"><span aria-hidden="true">←</span> {{ auth()->check() ? 'Kembali ke Dashboard' : 'Kembali ke Beranda' }}</a>
@@ -78,7 +78,7 @@
                         @if ($certificate)
                             <p>{{ $certificate->certificate_number }} · {{ $certificate->issued_at->copy()->timezone('Asia/Makassar')->locale('id')->translatedFormat('j F Y') }}</p>
                         @endif
-                        <p>{{ $certificate?->course_title ?? \App\Services\CertificateIssuanceService::COURSE }}</p>
+                        <p>{{ $certificate?->course_title ?? \App\Services\Certification\CertificateIssuanceService::COURSE }}</p>
                         @if ($archivedCaptureDate)
                             <p>Nilai dicatat pada {{ $archivedCaptureDate }} setelah sertifikat diterbitkan.</p>
                         @endif
@@ -157,6 +157,6 @@
 
 @if ($paymentAvailable && auth()->check())
     @push('scripts')
-        <script src="{{ \App\Services\MidtransGateway::SCRIPT_URL }}" data-client-key="{{ config('midtrans.client_key') }}" defer></script>
+        <script src="{{ \App\Services\Certification\MidtransGateway::SCRIPT_URL }}" data-client-key="{{ config('midtrans.client_key') }}" defer></script>
     @endpush
 @endif

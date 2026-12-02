@@ -35,16 +35,21 @@ class CertificateIdentityTest extends TestCase
         $owner = User::factory()->create(['name' => 'Nadia Dwi']);
         $other = User::factory()->create(['name' => 'Nama Akun Lain']);
         $this->actingAs($other)->post('/sertifikasi/nama/konfirmasi', [
-            'confirmed_name' => $other->name, 'name_confirmed' => '1',
+            'confirmed_name' => $other->name,
+            'name_confirmed' => '1',
         ])->assertSessionHasNoErrors();
         $originalOther = CertificateIdentity::findOrFail($other->id)->getAttributes();
         $this->actingAs($owner)->post('/sertifikasi/nama/konfirmasi', [
-            'confirmed_name' => $owner->name, 'name_confirmed' => '1',
+            'confirmed_name' => $owner->name,
+            'name_confirmed' => '1',
         ])->assertSessionHasNoErrors();
 
         $name = 'Nadía O’Rana-Sari W.';
-        $this->post('/sertifikasi/nama', ['participant_name' => '  Nadía   O’Rana-Sari  W.  ',
-            'password' => 'password', 'user_id' => $other->id])->assertRedirect('/sertifikasi#nama-sertifikat')
+        $this->post('/sertifikasi/nama', [
+            'participant_name' => '  Nadía   O’Rana-Sari  W.  ',
+            'password' => 'password',
+            'user_id' => $other->id
+        ])->assertRedirect('/sertifikasi#nama-sertifikat')
             ->assertSessionHas('certificate_status', 'Nama sertifikat berhasil diperbarui. Silakan periksa dan konfirmasi kembali nama Anda.');
         $identity = CertificateIdentity::findOrFail($owner->id);
         $this->assertSame($name, $identity->participant_name);
@@ -56,14 +61,24 @@ class CertificateIdentityTest extends TestCase
 
     public static function invalidNames(): array
     {
-        return [[''], [' '], ['A'], ['Nama 123'], ['<script>Nama</script>'], ["\tNama Peserta"], ["Nama\u{202E} Peserta"], [str_repeat('A', 101)]];
+        return [
+            [''],
+            [' '],
+            ['A'],
+            ['Nama 123'],
+            ['<script>Nama</script>'],
+            ["\tNama Peserta"],
+            ["Nama\u{202E} Peserta"],
+            [str_repeat('A', 101)]
+        ];
     }
 
     #[DataProvider('invalidNames')]
     public function test_invalid_names_are_rejected(string $name): void
     {
         $this->actingAs(User::factory()->create())->postJson('/sertifikasi/nama', [
-            'participant_name' => $name, 'password' => 'password',
+            'participant_name' => $name,
+            'password' => 'password',
         ])->assertUnprocessable()->assertJsonValidationErrors('participant_name');
         $this->assertDatabaseCount('certificate_identities', 0);
     }

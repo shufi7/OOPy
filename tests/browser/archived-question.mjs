@@ -41,7 +41,10 @@ async function login(page, email) {
     await page.locator('#password').fill('password123');
     await submit(page, page.locator('button[type="submit"]'));
 }
-const record = message => { results.interactions.push(message); console.log(`PASS ${message}`); };
+const record = message => {
+    results.interactions.push(message);
+    console.log(`PASS ${message}`);
+};
 const row = () => admin.getByRole('row').filter({ hasText: 'Soal arsip nomor 6' });
 const publish = () => submit(admin, admin.getByRole('button', { name: 'Terbitkan paket terpilih', exact: true }));
 
@@ -95,9 +98,15 @@ try {
     for (const width of [320, 360, 390, 768, 1024, 1366, 1440]) {
         await admin.setViewportSize({ width, height: 1000 });
         assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-        await admin.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+        await admin.evaluate(() => {
+            document.activeElement?.blur();
+            window.scrollTo(0, 0);
+        });
         assert.equal(await admin.locator('.admin-question-select').evaluateAll(labels => labels.every(label => label.getBoundingClientRect().width >= 44 && label.getBoundingClientRect().height >= 44)), true);
-        if (directory && [390, 1440].includes(width)) await admin.screenshot({ path: join(directory, `archived-selected-${width}.png`), fullPage: true });
+        if (directory && [390, 1440].includes(width)) await admin.screenshot({
+            path: join(directory, `archived-selected-${width}.png`),
+            fullPage: true
+        });
         results.layouts.push({ width, status: 'PASS' });
     }
     await publish();

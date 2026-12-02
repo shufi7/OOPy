@@ -7,7 +7,7 @@ use App\Models\Exercise;
 use App\Models\Material;
 use App\Models\Question;
 use App\Models\Quiz;
-use App\Services\ChapterQuizScoring;
+use App\Services\Learning\ChapterQuizScoring;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +33,9 @@ class OopyContentSeeder extends Seeder
                 $final = isset($content['questions']);
                 if (! $final) {
                     $material = Material::firstOrCreate(['chapter_id' => $chapter->id, 'slug' => $slug], [
-                        'title' => $metadata['judul'], 'content' => null, 'material_order' => 1,
+                        'title' => $metadata['judul'],
+                        'content' => null,
+                        'material_order' => 1,
                     ]);
                     // Do not overwrite any authored database content on later seed runs.
                     $material->update(['title' => $metadata['judul'], 'material_order' => 1]);

@@ -4,9 +4,9 @@ use App\Models\Quiz;
 use App\Models\User;
 use App\Services\Admin\LearningReportService;
 use App\Services\Admin\QuestionBankService;
-use App\Services\ChapterQuizService;
-use App\Services\DashboardProgressService;
-use App\Services\QuizGradingService;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\DashboardProgressService;
+use App\Services\Learning\QuizGradingService;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
@@ -43,7 +43,11 @@ try {
     $quizzes = app(ChapterQuizService::class);
     $grading = app(QuizGradingService::class);
     $quiz = Quiz::where('type', 'chapter_quiz')->orderBy('id')->firstOrFail();
-    $student = User::create(['name' => 'Dynamic Quiz QA', 'email' => 'dynamic-quiz@example.test', 'password' => 'isolated-password']);
+    $student = User::create([
+        'name' => 'Dynamic Quiz QA',
+        'email' => 'dynamic-quiz@example.test',
+        'password' => 'isolated-password'
+    ]);
     $payload = fn ($questions, $correct) => $questions->values()->map(fn ($question, $index) => [
         'question_id' => $question->id,
         'answer' => $question->question_type === 'multiple_choice'
@@ -54,8 +58,12 @@ try {
     $oldAnswers = $payload($quizzes->attemptQuestions($quiz, $old), 4);
     $oldVersion = $bank->packageVersion($quiz->questions()->get());
     $drafts = collect(range(1, 10))->map(fn ($number) => $bank->save([
-        'quiz_id' => $quiz->id, 'question_type' => 'multiple_choice', 'question_text' => 'QA '.$number,
-        'options' => ['Benar', 'Salah'], 'correct_answer' => '0', 'display_order' => $number,
+        'quiz_id' => $quiz->id,
+        'question_type' => 'multiple_choice',
+        'question_text' => 'QA '.$number,
+        'options' => ['Benar', 'Salah'],
+        'correct_answer' => '0',
+        'display_order' => $number,
     ]));
     $verify($quiz->questions()->count() === 5, 'Drafts leave the active five-question package intact');
     $candidate = $drafts->last();
@@ -101,4 +109,9 @@ try {
         $control->statement('DROP DATABASE `'.$database.'`');
     }
 }
-echo json_encode(['status' => $status, 'version' => $version, 'checks' => $checks, 'temporary_database_removed' => true], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;
+echo json_encode([
+    'status' => $status,
+    'version' => $version,
+    'checks' => $checks,
+    'temporary_database_removed' => true
+], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR).PHP_EOL;

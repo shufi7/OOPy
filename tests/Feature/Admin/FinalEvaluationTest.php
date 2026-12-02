@@ -7,7 +7,7 @@ use App\Models\FinalExamAttempt;
 use App\Models\Quiz;
 use App\Models\User;
 use App\Services\Admin\LearningReportService;
-use App\Services\DashboardProgressService;
+use App\Services\Learning\DashboardProgressService;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -70,7 +70,11 @@ class FinalEvaluationTest extends TestCase
     public function test_server_grades_all_twenty_answers_and_completes_without_manual_grading(): void
     {
         $attempt = $this->start(User::factory()->create());
-        $response = $this->postJson(route('evaluasi.attempts.submit', $attempt->id), ['answers' => $this->answers($attempt), 'total_score' => 100, 'essay_points' => 25])->assertOk();
+        $response = $this->postJson(route('evaluasi.attempts.submit', $attempt->id), [
+            'answers' => $this->answers($attempt),
+            'total_score' => 100,
+            'essay_points' => 25
+        ])->assertOk();
         $response->assertJsonPath('attempt.result.score', 100)->assertJsonPath('attempt.result.objectivePoints', 100)
             ->assertJsonPath('attempt.result.totalScore', 100)->assertJsonPath('attempt.result.essayPoints', null)
             ->assertJsonPath('attempt.result.essayTotal', 0)->assertJsonPath('attempt.result.passed', true);
@@ -153,7 +157,13 @@ class FinalEvaluationTest extends TestCase
     public function test_admin_authored_numeric_string_and_operator_code_keys_are_gradeable_without_execution(): void
     {
         $questions = Quiz::where('type', 'final_exam')->firstOrFail()->questions()->where('question_type', 'code_fill')->get();
-        foreach (['42', "'Rawa Kalimantan'", 'nilai + 1', '[1, 2, 3]', 'print("<script>alert(1)</script>")'] as $index => $key) {
+        foreach ([
+            '42',
+            "'Rawa Kalimantan'",
+            'nilai + 1',
+            '[1, 2, 3]',
+            'print("<script>alert(1)</script>")'
+        ] as $index => $key) {
             $questions[$index]->update(['correct_answer' => $key]);
         }
         $attempt = $this->start(User::factory()->create());
@@ -193,7 +203,10 @@ class FinalEvaluationTest extends TestCase
                 $answers[$q['id']] = $q['type'] === 'multiple_choice' ? ($q['correct'] + 1) % count($q['options']) : 'salah';
             }
             $response = $this->postJson(route('evaluasi.attempts.submit', $attempt->id), [
-                'answers' => $answers, 'total_score' => 99, 'status' => 'pending_review', 'objective_points' => 99,
+                'answers' => $answers,
+                'total_score' => 99,
+                'status' => 'pending_review',
+                'objective_points' => 99,
             ])->assertOk()->assertJsonPath('attempt.result.correct', $correct)
                 ->assertJsonPath('attempt.result.incorrect', 20 - $correct)
                 ->assertJsonPath('attempt.result.totalScore', $correct * 5)
@@ -250,8 +263,13 @@ class FinalEvaluationTest extends TestCase
         $user = User::factory()->create();
         $attempt = $this->legacyAttempt($user);
         $attempt->update([
-            'status' => 'completed', 'submitted_at' => now(), 'objective_score' => 80,
-            'objective_points' => 60, 'essay_points' => 17, 'essay_score' => 68, 'total_score' => 77,
+            'status' => 'completed',
+            'submitted_at' => now(),
+            'objective_score' => 80,
+            'objective_points' => 60,
+            'essay_points' => 17,
+            'essay_score' => 68,
+            'total_score' => 77,
         ]);
         $before = $attempt->fresh()->getAttributes();
         $this->getJson(route('evaluasi.attempts.state'))->assertOk()->assertJsonPath('history.0.result.totalScore', 77);

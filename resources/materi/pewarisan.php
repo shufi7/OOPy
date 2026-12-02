@@ -308,7 +308,11 @@ PYTHON,
                         ['2', ['code' => 'sungai.py'], 'Lengkapi constructor dan info() pada subclass Sungai.'],
                         ['3', ['code' => 'rawa.py'], 'Lengkapi constructor dan info() pada subclass Rawa.'],
                         ['4', ['code' => 'main.py'], 'Buat kedua object dan tampilkan informasi masing-masing.'],
-                        ['5', ['code' => 'main.py'], 'Klik Run Code untuk menjalankan program, kemudian Submit untuk memeriksa.'],
+                        [
+                            '5',
+                            ['code' => 'main.py'],
+                            'Klik Run Code untuk menjalankan program, kemudian Submit untuk memeriksa.'
+                        ],
                     ],
                 ],
             ],

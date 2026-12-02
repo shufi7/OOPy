@@ -13,6 +13,15 @@ class StartQuizRequest extends FormRequest
 
     public function rules(): array
     {
-        return array_fill_keys(['score', 'passed', 'is_correct', 'best_score', 'correct_count', 'user_id', 'role', 'quiz_id'], ['prohibited']);
+        return array_fill_keys([
+            'score',
+            'passed',
+            'is_correct',
+            'best_score',
+            'correct_count',
+            'user_id',
+            'role',
+            'quiz_id'
+        ], ['prohibited']);
     }
 }

@@ -31,14 +31,15 @@ class RefreshFinalExam extends Command
                 $quiz = $quizzes->first();
                 $questions = $quiz->questions()->lockForUpdate()->get();
                 $target = (require resource_path('materi/evaluasi-akhir.php'))['questions'];
-                $baseline = (require resource_path('evaluasi/baseline-2026-11-12.php'))['questions'];
+                $baseline = (require resource_path('evaluasi/question-baseline-2026-11-12.php'))['questions'];
                 if ($questions->count() !== 20) {
                     $this->error('Paket harus berisi 20 soal. Tinjau melalui Bank Soal Admin.');
 
                     return self::FAILURE;
                 }
                 $revision = hash('sha256', json_encode([
-                    $questions->map(fn ($q) => [$q->id, $q->question_order, $bank->questionVersion($q)])->all(), $target,
+                    $questions->map(fn ($q) => [$q->id, $q->question_order, $bank->questionVersion($q)])->all(),
+                    $target,
                 ], JSON_THROW_ON_ERROR));
                 $this->info('Kuis #'.$quiz->id.' | revision: '.$revision);
                 $changes = [];
@@ -61,7 +62,9 @@ class RefreshFinalExam extends Command
                     return self::FAILURE;
                 }
                 $this->table(['Soal asal', 'Redaksi baru', 'Kunci server'], array_map(fn ($change) => [
-                    $change[0]->id, $change[1]['question_text'], $change[1]['correct_answer'],
+                    $change[0]->id,
+                    $change[1]['question_text'],
+                    $change[1]['correct_answer'],
                 ], $changes));
                 if ($changes === []) {
                     $this->info('Paket sudah sesuai revisi akademis. Tidak ada perubahan.');
@@ -102,10 +105,13 @@ class RefreshFinalExam extends Command
     private function fields(array $question): array
     {
         return [
-            'question_type' => $question['type'], 'question_text' => $question['question'],
-            'code_snippet' => $question['code'] ?? null, 'options' => $question['options'] ?? null,
+            'question_type' => $question['type'],
+            'question_text' => $question['question'],
+            'code_snippet' => $question['code'] ?? null,
+            'options' => $question['options'] ?? null,
             'correct_answer' => (string) ($question['answer'] ?? $question['correct']),
-            'explanation' => $question['explanation'] ?? null, 'essay_rubric' => null,
+            'explanation' => $question['explanation'] ?? null,
+            'essay_rubric' => null,
         ];
     }
 }

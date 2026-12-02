@@ -31,8 +31,11 @@ class ReportsTest extends TestCase
     private function attempt(User $user, Quiz $quiz, float $score, string $status = 'completed'): QuizAttempt
     {
         return $user->quizAttempts()->create([
-            'quiz_id' => $quiz->id, 'score' => $score, 'status' => $status,
-            'started_at' => now()->subMinutes(10), 'completed_at' => $status === 'completed' ? now() : null,
+            'quiz_id' => $quiz->id,
+            'score' => $score,
+            'status' => $status,
+            'started_at' => now()->subMinutes(10),
+            'completed_at' => $status === 'completed' ? now() : null,
         ]);
     }
 
@@ -56,7 +59,14 @@ class ReportsTest extends TestCase
     {
         $admin = $this->admin();
         $student = User::factory()->create(['name' => '<script>alert(1)</script>']);
-        foreach (['/admin', '/admin/users', '/admin/scores', '/admin/questions', '/admin/materials', '/admin/users/'.$student->id] as $uri) {
+        foreach ([
+            '/admin',
+            '/admin/users',
+            '/admin/scores',
+            '/admin/questions',
+            '/admin/materials',
+            '/admin/users/'.$student->id
+        ] as $uri) {
             $this->actingAs($admin)->get($uri)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
                 ->assertDontSee($student->password)->assertDontSee('<script>alert(1)</script>', false);
         }
@@ -64,7 +74,13 @@ class ReportsTest extends TestCase
         $this->assertSame(1, $stats['users']);
         $this->assertSame(0, $stats['attempts']);
         $this->assertNull($stats['average']);
-        $this->assertSame(['attempted_users' => 0, 'exercise_1_completed' => 0, 'exercise_2_completed' => 0, 'both_completed' => 0, 'none_passed' => 0], $stats['coding']);
+        $this->assertSame([
+            'attempted_users' => 0,
+            'exercise_1_completed' => 0,
+            'exercise_2_completed' => 0,
+            'both_completed' => 0,
+            'none_passed' => 0
+        ], $stats['coding']);
         $this->assertCount(0, $stats['recent_coding']);
         $this->get('/admin')->assertSee('Belum ada aktivitas Coding');
         $this->get('/admin')->assertSee('Belum ada riwayat kuis')->assertSee('Belum ada Evaluasi Akhir');
@@ -184,7 +200,12 @@ class ReportsTest extends TestCase
         $escape = User::factory()->create(['name' => 'Pelajar!', 'email' => 'escape@example.test']);
         User::factory()->create(['name' => 'Nama Pelajar', 'email' => 'other@example.test']);
 
-        foreach (['0' => [$zero->id, $percent->id], '%' => [$percent->id], '_' => [$underscore->id], '!' => [$escape->id]] as $term => $ids) {
+        foreach ([
+            '0' => [$zero->id, $percent->id],
+            '%' => [$percent->id],
+            '_' => [$underscore->id],
+            '!' => [$escape->id]
+        ] as $term => $ids) {
             $response = $this->actingAs($admin)->get('/admin/scores?'.http_build_query(['q' => $term]))->assertOk();
             $this->assertEqualsCanonicalizing($ids, $response->viewData('users')->pluck('id')->all());
             $csv = $this->get('/admin/scores/export?'.http_build_query(['q' => $term]))->assertOk()->streamedContent();
@@ -240,7 +261,8 @@ class ReportsTest extends TestCase
         $id = $this->actingAs($student)->postJson('/evaluasi/attempts')->assertOk()->json('attempt.id');
         $snapshot = require base_path('tests/Fixtures/legacy-final-exam.php');
         FinalExamAttempt::findOrFail($id)->update([
-            'snapshot' => $snapshot, 'answers' => array_fill_keys(array_column($snapshot, 'id'), null),
+            'snapshot' => $snapshot,
+            'answers' => array_fill_keys(array_column($snapshot, 'id'), null),
         ]);
         $this->postJson('/evaluasi/attempts/'.$id.'/submit', ['answers' => [], 'score' => 100])->assertOk();
         $reports = app(LearningReportService::class);

@@ -26,7 +26,12 @@ class UserProgress extends LearningModel
             'user_id' => ['required', 'integer', $this->existsIn('users')],
             'material_id' => ['required', 'integer', $this->existsIn('materials')],
             'status' => ['required', Rule::in(self::STATUSES)],
-            'completed_at' => ['nullable', 'date', Rule::requiredIf($this->status === 'completed'), Rule::prohibitedIf($this->status !== 'completed')],
+            'completed_at' => [
+                'nullable',
+                'date',
+                Rule::requiredIf($this->status === 'completed'),
+                Rule::prohibitedIf($this->status !== 'completed')
+            ],
         ];
     }
 

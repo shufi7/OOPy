@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
-import { chapters } from './chapters.mjs';
+import { chapters } from './chapter-fixtures.mjs';
 import { cacheAssets, registerAccount, loginAccount, logoutAccount, answerQuiz } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8021';
@@ -11,7 +11,9 @@ await cacheAssets(context);
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-page.on('console', message => { if (message.type() === 'error' && new URL(page.url()).pathname === '/dashboard') errors.push(message.text()); });
+page.on('console', message => {
+    if (message.type() === 'error' && new URL(page.url()).pathname === '/dashboard') errors.push(message.text());
+});
 const dashboard = async () => {
     const response = await page.goto(`${base}/dashboard`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
@@ -51,7 +53,10 @@ const layout = async state => {
             assert.ok(heights.profile < heights.grades * .75, 'Profile must follow its content instead of stretching to the table height');
         }
         if (process.env.OOPY_SCREENSHOT_DIR && [390, 768, 1440].includes(width)) {
-            await page.screenshot({ path: `${process.env.OOPY_SCREENSHOT_DIR}/dashboard-${state}-${width}.png`, fullPage: true });
+            await page.screenshot({
+                path: `${process.env.OOPY_SCREENSHOT_DIR}/dashboard-${state}-${width}.png`,
+                fullPage: true
+            });
         }
         console.log(`PASS dashboard ${state} at ${width}px: grid, font, CTAs and no overflow`);
     }

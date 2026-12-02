@@ -1,7 +1,7 @@
 @php
     $chapters = collect($eligibility['chapters'] ?? []);
     $coding = collect($eligibility['coding'] ?? []);
-    $quizThreshold = \App\Services\ChapterQuizScoring::passingScore();
+    $quizThreshold = \App\Services\Learning\ChapterQuizScoring::passingScore();
     $groups = $eligibility ? [
         [
             'title' => 'Materi BAB 1–6',
@@ -12,7 +12,7 @@
         ],
         [
             'title' => 'Kuis setiap BAB',
-            'note' => 'Lulus enam kuis dengan nilai minimal '.\App\Services\ChapterQuizScoring::format($quizThreshold).'.',
+            'note' => 'Lulus enam kuis dengan nilai minimal '.\App\Services\Learning\ChapterQuizScoring::format($quizThreshold).'.',
             'value' => $eligibility['passed_quizzes'].' / '.$eligibility['total_quizzes'],
             'done' => $eligibility['passed_quizzes'] === $eligibility['total_quizzes'],
             'status' => $chapters->contains(fn ($chapter) => $chapter['best_score'] !== null && $chapter['best_score'] < $quizThreshold) ? 'Belum Lulus' : ($chapters->contains(fn ($chapter) => $chapter['status'] !== 'not_started') ? 'Dalam Proses' : 'Belum Dimulai'),
@@ -27,7 +27,7 @@
         [
             'title' => 'Evaluasi Akhir',
             'note' => 'Percobaan resmi selesai dinilai dan mencapai ambang kelulusan.',
-            'value' => $eligibility['transcript_final_score'] === null ? 'Belum ada nilai' : \App\Services\ChapterQuizScoring::format($eligibility['transcript_final_score']).' / 100',
+            'value' => $eligibility['transcript_final_score'] === null ? 'Belum ada nilai' : \App\Services\Learning\ChapterQuizScoring::format($eligibility['transcript_final_score']).' / 100',
             'done' => $eligibility['final_passed'],
             'status' => $eligibility['final_status'],
         ],
@@ -66,7 +66,7 @@
             @endif
         @else
             <ol class="certification-guest-requirements">
-                <li><strong>Materi dan kuis BAB 1–6.</strong> Selesaikan enam BAB dan lulus setiap kuis, minimal {{ \App\Services\ChapterQuizScoring::format($quizThreshold) }}.</li>
+                <li><strong>Materi dan kuis BAB 1–6.</strong> Selesaikan enam BAB dan lulus setiap kuis, minimal {{ \App\Services\Learning\ChapterQuizScoring::format($quizThreshold) }}.</li>
                 <li><strong>Dua latihan Coding.</strong> Lulus Latihan 1 dan Latihan 2 multi-file versi aktif.</li>
                 <li><strong>Evaluasi Akhir resmi.</strong> Minimal {{ config('evaluasi.pass_threshold') }} atau ambang resmi percobaan, dan sudah selesai dinilai.</li>
             </ol>

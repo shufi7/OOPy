@@ -12,7 +12,10 @@ if (directory) await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'msedge', headless: true });
 const results = { interactions: [], layouts: [], contrast: [], errors: [] };
 const assets = process.env.OOPY_ASSET_MANIFEST ? JSON.parse(await readFile(process.env.OOPY_ASSET_MANIFEST, 'utf8')) : {};
-const record = message => { results.interactions.push(message); console.log(`PASS ${message}`); };
+const record = message => {
+    results.interactions.push(message);
+    console.log(`PASS ${message}`);
+};
 const makeContext = async options => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ...options });
     await context.route('**/*', route => {
@@ -63,7 +66,9 @@ try {
         const page = await context.newPage();
         await login(page, kind === 'admin');
         let posts = 0;
-        page.on('request', request => { if (request.url() === base + '/logout' && request.method() === 'POST') posts++; });
+        page.on('request', request => {
+            if (request.url() === base + '/logout' && request.method() === 'POST') posts++;
+        });
         const path = kind === 'navbar' ? '/' : kind === 'admin' ? '/admin' : '/dashboard';
         const protectedPath = kind === 'admin' ? '/admin' : '/dashboard';
         const dialog = page.getByRole('dialog', { name: 'Yakin ingin keluar dari OOPy?' });
@@ -92,7 +97,14 @@ try {
             assert.equal(await dialog.evaluate(el => el.contains(document.activeElement) || document.activeElement === document.body), true);
             const layout = await dialog.evaluate(el => {
                 const r = el.getBoundingClientRect();
-                return { width: innerWidth, scroll: document.documentElement.scrollWidth, left: r.left, right: r.right, content: el.scrollWidth, client: el.clientWidth };
+                return {
+                    width: innerWidth,
+                    scroll: document.documentElement.scrollWidth,
+                    left: r.left,
+                    right: r.right,
+                    content: el.scrollWidth,
+                    client: el.clientWidth
+                };
             });
             assert.ok(layout.scroll <= width + 1 && layout.left >= 0 && layout.right <= width && layout.content <= layout.client + 1, JSON.stringify(layout));
             results.layouts.push({ kind, ...layout });
@@ -135,17 +147,28 @@ try {
         }
         const trigger = await triggerFor(page, kind);
         await trigger.click();
-        await dialog.getByRole('button', { name: 'Batal', exact: true }).evaluate(el => { el.click(); el.click(); });
+        await dialog.getByRole('button', { name: 'Batal', exact: true }).evaluate(el => {
+            el.click();
+            el.click();
+        });
         await trigger.evaluate(el => el.click());
         await dialog.waitFor();
         await cancel.click();
         await page.waitForFunction(() => !document.querySelector('#oopy-logout-dialog').open);
-        await trigger.evaluate(el => { el.click(); el.click(); el.click(); });
+        await trigger.evaluate(el => {
+            el.click();
+            el.click();
+            el.click();
+        });
         await dialog.waitFor();
         assert.equal(posts, 0);
         await Promise.all([
             page.waitForResponse(r => r.url() === base + '/logout' && r.request().method() === 'POST'),
-            confirm.evaluate(el => { el.click(); el.click(); el.click(); }),
+            confirm.evaluate(el => {
+                el.click();
+                el.click();
+                el.click();
+            }),
         ]);
         await page.waitForURL(base + '/');
         assert.equal(posts, 1);
@@ -156,7 +179,9 @@ try {
     for (const mode of ['disabled', 'missing-script', 'unsupported-dialog']) {
         const context = await makeContext({ javaScriptEnabled: mode !== 'disabled' });
         if (mode === 'missing-script') await context.route('**/js/oopy-logout.js', route => route.abort());
-        if (mode === 'unsupported-dialog') await context.addInitScript(() => { HTMLDialogElement.prototype.showModal = undefined; });
+        if (mode === 'unsupported-dialog') await context.addInitScript(() => {
+            HTMLDialogElement.prototype.showModal = undefined;
+        });
         const page = await context.newPage();
         await login(page, true);
         await page.goto(base + '/admin');

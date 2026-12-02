@@ -83,7 +83,13 @@ class QuestionController extends Controller
     {
         $data = $request->validate([
             'package_version' => [Rule::requiredIf($quiz->type === 'chapter_quiz'), 'nullable', 'string', 'size:64'],
-            'question_ids' => ['required', 'array', 'list', 'min:'.($quiz->type === 'final_exam' ? 20 : config('quiz.minimum_questions')), 'max:'.($quiz->type === 'final_exam' ? 20 : config('quiz.maximum_questions'))],
+            'question_ids' => [
+                'required',
+                'array',
+                'list',
+                'min:'.($quiz->type === 'final_exam' ? 20 : config('quiz.minimum_questions')),
+                'max:'.($quiz->type === 'final_exam' ? 20 : config('quiz.maximum_questions'))
+            ],
             'question_ids.*' => ['required', 'integer', 'distinct'],
         ], [
             'question_ids.required' => 'Pilih soal untuk paket yang akan diterbitkan. Paket kosong tidak diperbolehkan.',

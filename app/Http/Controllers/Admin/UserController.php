@@ -8,8 +8,8 @@ use App\Models\FinalExamAttempt;
 use App\Models\User;
 use App\Services\Admin\LearningReportService;
 use App\Services\Admin\UserDeletionService;
-use App\Services\CodingProgressService;
-use App\Services\DashboardProgressService;
+use App\Services\Coding\CodingProgressService;
+use App\Services\Learning\DashboardProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 

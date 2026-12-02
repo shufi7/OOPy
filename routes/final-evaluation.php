@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\FinalExamAttemptController;
+use App\Http\Controllers\Evaluation\FinalExamAttemptController;
 use App\Http\Middleware\EnsureChapterUnlocked;
 use Illuminate\Support\Facades\Route;
 

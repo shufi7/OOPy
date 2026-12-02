@@ -31,7 +31,11 @@ return new class extends Migration
             foreach ($attempts as $attempt) {
                 $questions = DB::table('questions')->where('quiz_id', $attempt->quiz_id)->orderBy('question_order')->pluck('id');
                 foreach ($questions as $position => $id) {
-                    DB::table('quiz_attempt_questions')->insert(['attempt_id' => $attempt->id, 'question_id' => $id, 'position' => $position + 1]);
+                    DB::table('quiz_attempt_questions')->insert([
+                        'attempt_id' => $attempt->id,
+                        'question_id' => $id,
+                        'position' => $position + 1
+                    ]);
                 }
             }
         });

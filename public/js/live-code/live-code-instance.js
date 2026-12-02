@@ -116,7 +116,9 @@ export function createLiveCode(root, config) {
     function showRuntimeState() {
         const state = runtimeManager.state;
         byId('retry-runtime').hidden = state !== 'error';
-        if (!running && !submitting) setStatus(state, state === 'ready' ? 'Python + Pyodide Ready' : state === 'error' ? 'Python gagal dimuat. Periksa koneksi, lalu Coba lagi.' : 'Menyiapkan Python...');
+        if (!running && !submitting) setStatus(state, state === 'ready'
+            ? 'Python + Pyodide Ready'
+            : state === 'error' ? 'Python gagal dimuat. Periksa koneksi, lalu Coba lagi.' : 'Menyiapkan Python...');
         updateButtons();
     }
 
@@ -159,8 +161,10 @@ export function createLiveCode(root, config) {
         appendOutput(type === 'check' ? `[Memeriksa ${fileNames.length} file ...]\n` : `[Menjalankan ${config.entry_file} ...]\n`, 'muted');
         updateButtons();
         runtimeManager.submit(config.id, {
-            type, files,
-            entryFile: config.entry_file, checker: config.checker,
+            type,
+            files,
+            entryFile: config.entry_file,
+            checker: config.checker,
         }, (data) => {
             if (data.type === 'queued') setStatus('busy', 'Menunggu antrean Python...');
             else if (data.type === 'started') setStatus('busy', type === 'check' ? 'Memeriksa jawaban...' : 'Menjalankan program...');
@@ -169,8 +173,12 @@ export function createLiveCode(root, config) {
             else if (['done', 'error', 'cancelled'].includes(data.type)) {
                 appendOutput(data.type === 'done' ? '\n✓ Selesai.\n' : `\n${data.message}\n`, data.type === 'done' ? 'success' : 'error');
                 if (executionStatus) executionStatus.textContent = data.type === 'done'
-                    ? (type === 'check' ? 'Pemeriksaan lokal selesai. Lihat hasil pemeriksaan.' : 'Program selesai. Output tersedia di area Output.')
-                    : data.type === 'cancelled' ? 'Eksekusi dihentikan. Kode tetap tersimpan di editor.' : executionFailureStatus(data.message);
+                    ? (type === 'check'
+                        ? 'Pemeriksaan lokal selesai. Lihat hasil pemeriksaan.'
+                        : 'Program selesai. Output tersedia di area Output.')
+                    : data.type === 'cancelled'
+                        ? 'Eksekusi dihentikan. Kode tetap tersimpan di editor.'
+                        : executionFailureStatus(data.message);
                 running = false;
                 if (type === 'check' && data.type !== 'cancelled' && config.persistence_enabled && config.authenticated) {
                     submitOfficial(files);
@@ -187,7 +195,9 @@ export function createLiveCode(root, config) {
         const core = results.filter(result => result.required);
         const corePassed = core.filter(result => result.passed).length;
         byId('check-score').textContent = `${config.persistence_enabled && !official ? 'Skor lokal' : 'Skor'}: ${score}`;
-        byId('check-summary').textContent = `${passed} dari ${results.length} pemeriksaan berhasil. ${score === 100 ? 'Semua pemeriksaan latihan berhasil.' : 'Ikuti petunjuk di bawah, perbaiki kode, lalu submit kembali.'}`;
+        byId('check-summary').textContent = `${passed} dari ${results.length} pemeriksaan berhasil. ${score === 100
+            ? 'Semua pemeriksaan latihan berhasil.'
+            : 'Ikuti petunjuk di bawah, perbaiki kode, lalu submit kembali.'}`;
         const list = byId('check-list');
         list.replaceChildren();
         results.forEach((result) => {
@@ -197,7 +207,9 @@ export function createLiveCode(root, config) {
             icon.className = result.passed ? 'bi bi-check-circle-fill' : (rubric && !result.required ? 'bi bi-info-circle' : 'bi bi-x-circle-fill');
             icon.setAttribute('aria-hidden', 'true');
             const description = document.createElement('div');
-            description.textContent = rubric ? `${result.required ? 'Inti (wajib)' : 'Tambahan'} · ${result.label}${result.weight ? ` · ${result.passed ? result.weight : 0}/${result.weight} poin` : ''}` : result.label;
+            description.textContent = rubric
+                ? `${result.required ? 'Inti (wajib)' : 'Tambahan'} · ${result.label}${result.weight ? ` · ${result.passed ? result.weight : 0}/${result.weight} poin` : ''}`
+                : result.label;
             if (!result.passed && result.feedback) {
                 const hint = document.createElement('small');
                 hint.textContent = result.feedback;
@@ -208,7 +220,11 @@ export function createLiveCode(root, config) {
         });
         byId('check-results').hidden = false;
         if (config.persistence_enabled && !official) {
-            byId('check-summary').textContent = `${rubric ? `${corePassed} dari ${core.length} konsep inti berhasil. Pemeriksaan tambahan tidak menentukan kelulusan.` : `${passed} dari ${results.length} pemeriksaan lokal berhasil.`} ${config.authenticated ? 'Menunggu verifikasi resmi server; progres belum disimpan.' : 'Masuk untuk menyimpan hasil latihan. Hasil lokal ini belum merupakan nilai resmi.'}`;
+            byId('check-summary').textContent = `${rubric
+                ? `${corePassed} dari ${core.length} konsep inti berhasil. Pemeriksaan tambahan tidak menentukan kelulusan.`
+                : `${passed} dari ${results.length} pemeriksaan lokal berhasil.`} ${config.authenticated
+                    ? 'Menunggu verifikasi resmi server; progres belum disimpan.'
+                    : 'Masuk untuk menyimpan hasil latihan. Hasil lokal ini belum merupakan nilai resmi.'}`;
         }
         setProgress(config.persistence_enabled ? (completed ? 100 : 0) : score);
         byId('check-results').scrollIntoView({ behavior: 'auto', block: 'nearest' });
@@ -224,8 +240,14 @@ export function createLiveCode(root, config) {
         const timer = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch(config.submit_url, {
-                method: 'POST', credentials: 'same-origin', signal: controller.signal,
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                method: 'POST',
+                credentials: 'same-origin',
+                signal: controller.signal,
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
                 body: JSON.stringify({ files }),
             });
             const messages = {
@@ -262,7 +284,11 @@ export function createLiveCode(root, config) {
         try {
             const monaco = await loadMonaco();
             fileNames.forEach((name) => {
-                const model = monaco.editor.createModel(starterFiles[name], 'python', monaco.Uri.parse(`file:///workspaces/${config.id}/${name}`));
+                const model = monaco.editor.createModel(
+                    starterFiles[name],
+                    'python',
+                    monaco.Uri.parse(`file:///workspaces/${config.id}/${name}`)
+                );
                 models.set(name, model);
                 model.onDidChangeContent(() => {
                     const dirty = model.getValue() !== starterFiles[name];
@@ -273,18 +299,34 @@ export function createLiveCode(root, config) {
                 });
             });
             editor = monaco.editor.create(byId('monaco-editor'), {
-                model: models.get(activeFile), theme: 'oopy-night', automaticLayout: true,
-                minimap: { enabled: false }, fontSize: 15, lineHeight: 24,
-                fontFamily: "Consolas, 'Courier New', monospace", padding: { top: 16, bottom: 16 },
-                lineNumbers: 'on', lineNumbersMinChars: 3, glyphMargin: false, folding: false,
-                scrollBeyondLastLine: false, wordWrap: 'on', tabSize: 4, insertSpaces: true,
-                autoIndent: 'full', matchBrackets: 'always', renderLineHighlight: 'none',
-                overviewRulerLanes: 0, hideCursorInOverviewRuler: true, contextmenu: true,
+                model: models.get(activeFile),
+                theme: 'oopy-night',
+                automaticLayout: true,
+                minimap: { enabled: false },
+                fontSize: 15,
+                lineHeight: 24,
+                fontFamily: "Consolas, 'Courier New', monospace",
+                padding: { top: 16, bottom: 16 },
+                lineNumbers: 'on',
+                lineNumbersMinChars: 3,
+                glyphMargin: false,
+                folding: false,
+                scrollBeyondLastLine: false,
+                wordWrap: 'on',
+                tabSize: 4,
+                insertSpaces: true,
+                autoIndent: 'full',
+                matchBrackets: 'always',
+                renderLineHighlight: 'none',
+                overviewRulerLanes: 0,
+                hideCursorInOverviewRuler: true,
+                contextmenu: true,
                 bracketPairColorization: { enabled: false },
                 // Monaco 0.52 can reject pending word-highlight requests on a
                 // model switch. Syntax tokens remain enabled; skip this optional overlay.
                 occurrencesHighlight: fileNames.length > 1 ? 'off' : 'singleFile',
-                guides: { indentation: false }, scrollbar: { verticalScrollbarSize: 6, horizontalScrollbarSize: 6 },
+                guides: { indentation: false },
+                scrollbar: { verticalScrollbarSize: 6, horizontalScrollbarSize: 6 },
                 ariaLabel: `${config.title}. Tekan Ctrl+Enter untuk menjalankan ${config.entry_file}.`,
             });
             editor.addAction({
@@ -309,7 +351,11 @@ export function createLiveCode(root, config) {
             if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
             event.preventDefault();
             const index = fileNames.indexOf(button.dataset.file);
-            const next = event.key === 'Home' ? 0 : event.key === 'End' ? fileNames.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + fileNames.length) % fileNames.length;
+            const next = event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                    ? fileNames.length - 1
+                    : (index + (event.key === 'ArrowRight' ? 1 : -1) + fileNames.length) % fileNames.length;
             selectFile(fileNames[next]);
             byId(`tab-${next}`).focus();
         });
@@ -346,6 +392,9 @@ export function createLiveCode(root, config) {
     startEditor();
     return {
         isDirty: () => [...models].some(([name, model]) => model.getValue() !== starterFiles[name]),
-        unsubscribe: () => { unsubscribe(); tabObserver.disconnect(); },
+        unsubscribe: () => {
+            unsubscribe();
+            tabObserver.disconnect();
+        },
     };
 }

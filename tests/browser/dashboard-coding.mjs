@@ -58,7 +58,13 @@ const auditColors = async state => {
             const style = getComputedStyle(el);
             let background = style.backgroundColor;
             for (let node = el.parentElement; background === 'rgba(0, 0, 0, 0)' && node; node = node.parentElement) background = getComputedStyle(node).backgroundColor;
-            return { text: el.textContent.trim(), color: style.color, background, size: parseFloat(style.fontSize), weight: parseInt(style.fontWeight) };
+            return {
+                text: el.textContent.trim(),
+                color: style.color,
+                background,
+                size: parseFloat(style.fontSize),
+                weight: parseInt(style.fontWeight)
+            };
         })));
     for (const pair of pairs) {
         const ratio = (Math.max(luminance(pair.color), luminance(pair.background)) + .05) / (Math.min(luminance(pair.color), luminance(pair.background)) + .05);
@@ -71,7 +77,9 @@ const layout = async state => {
     for (const width of [320, 360, 390, 768, 1024, 1366, 1440, 1600]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
-        const data = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth,
+        const data = await page.evaluate(() => ({
+            width: innerWidth,
+            scroll: document.documentElement.scrollWidth,
             controls: [...document.querySelectorAll('.oopy-dashboard-coding a,.oopy-dashboard-coding-history a')].map(el => {
                 const r = el.getBoundingClientRect();
                 return { text: el.textContent.trim(), left: r.left, right: r.right, width: r.width, height: r.height };
@@ -80,7 +88,10 @@ const layout = async state => {
         assert.ok(data.scroll <= width + 1, JSON.stringify(data));
         for (const control of data.controls) assert.ok(control.left >= 0 && control.right <= width + 1 && control.height >= 44 && control.width >= 44, JSON.stringify(control));
         results.layouts.push({ state, ...data });
-        if (directory && [390, 1440].includes(width)) await page.screenshot({ path: join(directory, `${state}-${width}.png`), fullPage: true });
+        if (directory && [390, 1440].includes(width)) await page.screenshot({
+            path: join(directory, `${state}-${width}.png`),
+            fullPage: true
+        });
     }
     await auditColors(state);
     console.log(`PASS Coding dashboard ${state}: eight widths, targets and text contrast`);
@@ -169,7 +180,9 @@ try {
     await expectProgress(100);
     assert.equal(await page.getByRole('progressbar', { name: 'Progres enam BAB inti' }).getAttribute('aria-valuenow'), '17');
     assert.equal(await page.locator('[data-dashboard="average"]').innerText(), '80');
-    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+    });
     results.textResize = await page.evaluate(() => ({
         width: innerWidth,
         scroll: document.documentElement.scrollWidth,
@@ -179,7 +192,9 @@ try {
             .map(el => ({ tag: el.tagName, className: el.className, right: el.getBoundingClientRect().right })),
     }));
     assert.ok(results.textResize.codingSections.every(section => section.scroll <= section.width + 1), JSON.stringify(results.textResize));
-    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '';
+    });
     await logoutAccount(page, base);
     await loginAccount(page, base, account);
     await visit();

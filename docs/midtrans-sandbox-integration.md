@@ -119,12 +119,12 @@ Snap create tidak memakai retry buta. GET Status memakai paling banyak dua perco
 | File | Perubahan |
 | --- | --- |
 | `config/midtrans.php`, `.env.example` | Konfigurasi terpusat dan placeholder kosong |
-| `app/Services/MidtransGateway.php` | API Sandbox, Basic Auth, validasi token/redirect, signature, GET Status |
-| `app/Services/MidtransPaymentService.php` | Lifecycle order/attempt, lease, validasi, locking, rekonsiliasi dan status |
-| `app/Http/Controllers/MidtransPaymentController.php`, `routes/payments.php`, `routes/web.php` | Endpoint khusus pembayaran dan webhook |
+| `app/Services/Certification/MidtransGateway.php` | API Sandbox, Basic Auth, validasi token/redirect, signature, GET Status |
+| `app/Services/Certification/MidtransPaymentService.php` | Lifecycle order/attempt, lease, validasi, locking, rekonsiliasi dan status |
+| `app/Http/Controllers/Certification/MidtransPaymentController.php`, `routes/payments.php`, `routes/web.php` | Endpoint khusus pembayaran dan webhook |
 | `app/Models/CertificatePaymentAttempt.php`, `app/Models/CertificateOrder.php` | Penyimpanan aman, relasi dan tanggal pembayaran |
-| `app/Models/Certificate.php`, `app/Services/CertificateIssuanceService.php` | Jalur issuance Sandbox terpisah dan validasi download |
-| `app/Http/Controllers/CertificationController.php` | Halaman tunggal, kedua lifecycle dan penutupan POST simulasi |
+| `app/Models/Certificate.php`, `app/Services/Certification/CertificateIssuanceService.php` | Jalur issuance Sandbox terpisah dan validasi download |
+| `app/Http/Controllers/Certification/CertificationController.php` | Halaman tunggal, kedua lifecycle dan penutupan POST simulasi |
 | `database/migrations/2026_11_20_000002_add_midtrans_sandbox_payments.php` | Penambahan struktur pembayaran tanpa menghapus riwayat |
 | `resources/views/certification/index.blade.php`, `layout.blade.php`, `partials/payment-form.blade.php` | Panel QRIS Sandbox, status, konfirmasi dan SDK |
 | `resources/views/certification/partials/preview.blade.php`, `pdf.blade.php`, `verify.blade.php` | Label dokumen mengikuti lifecycle |

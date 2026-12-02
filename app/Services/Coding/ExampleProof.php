@@ -9,8 +9,15 @@ final class ExampleProof
     public function __construct(private StatusProof $status) {}
 
     public function verify(
-        array $script, array $bindings, array $attributes, string $class, string $attribute,
-        string $method, ?array $definition, array $example, array $expectedOutput,
+        array $script,
+        array $bindings,
+        array $attributes,
+        string $class,
+        string $attribute,
+        string $method,
+        ?array $definition,
+        array $example,
+        array $expectedOutput,
     ): bool {
         $context = compact('attributes', 'class', 'attribute', 'method', 'definition', 'example');
         $printed = '';

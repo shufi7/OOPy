@@ -5,11 +5,11 @@ use App\Models\CertificateOrder;
 use App\Models\CertificatePaymentAttempt;
 use App\Models\FinalExamAttempt;
 use App\Models\User;
-use App\Services\CertificateIdentityService;
-use App\Services\CertificateIssuanceService;
-use App\Services\CertificatePdfService;
-use App\Services\MidtransGateway;
-use App\Services\MidtransPaymentService;
+use App\Services\Certification\CertificateIdentityService;
+use App\Services\Certification\CertificateIssuanceService;
+use App\Services\Certification\CertificatePdfService;
+use App\Services\Certification\MidtransGateway;
+use App\Services\Certification\MidtransPaymentService;
 use Database\Seeders\CodingExerciseSeeder;
 use Database\Seeders\OopyContentSeeder;
 use Illuminate\Contracts\Console\Kernel;
@@ -27,13 +27,21 @@ if (! is_string($run) || ! preg_match('/^midtrans-[a-f0-9]{32}$/D', $run)) {
 $directory = $root.'/storage/framework/testing/'.$run;
 $database = $directory.'/database.sqlite';
 foreach ([
-    'APP_ENV' => 'local', 'APP_DEBUG' => 'false', 'APP_CONFIG_CACHE' => $directory.'/config.php',
+    'APP_ENV' => 'local',
+    'APP_DEBUG' => 'false',
+    'APP_CONFIG_CACHE' => $directory.'/config.php',
     'APP_KEY' => 'base64:'.base64_encode(str_repeat('t', 32)),
-    'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => $database, 'DB_URL' => '',
-    'SESSION_DRIVER' => 'file', 'SESSION_COOKIE' => 'oopy_midtrans_qa',
-    'CACHE_STORE' => 'array', 'APP_URL' => getenv('OOPY_BASE_URL') ?: 'http://127.0.0.1:8048',
-    'MIDTRANS_IS_PRODUCTION' => 'false', 'MIDTRANS_SERVER_KEY' => 'SB-Mid-server-browser-fixture-only',
-    'MIDTRANS_CLIENT_KEY' => 'SB-Mid-client-browser-fixture-only', 'MIDTRANS_SIGNATURE_SECRET_KEY' => '',
+    'DB_CONNECTION' => 'sqlite',
+    'DB_DATABASE' => $database,
+    'DB_URL' => '',
+    'SESSION_DRIVER' => 'file',
+    'SESSION_COOKIE' => 'oopy_midtrans_qa',
+    'CACHE_STORE' => 'array',
+    'APP_URL' => getenv('OOPY_BASE_URL') ?: 'http://127.0.0.1:8048',
+    'MIDTRANS_IS_PRODUCTION' => 'false',
+    'MIDTRANS_SERVER_KEY' => 'SB-Mid-server-browser-fixture-only',
+    'MIDTRANS_CLIENT_KEY' => 'SB-Mid-client-browser-fixture-only',
+    'MIDTRANS_SIGNATURE_SECRET_KEY' => '',
     'MIDTRANS_MERCHANT_ID' => 'BROWSER-FIXTURE-MERCHANT',
 ] as $name => $value) {
     putenv($name.'='.$value);
@@ -66,10 +74,17 @@ Http::fake(function ($request) use ($directory) {
         }
         preg_match('~/v2/([^/]+)/status$~', $request->url(), $matches);
 
-        return Http::response(['order_id' => $matches[1], 'gross_amount' => '24999.00', 'currency' => 'IDR',
-            'transaction_id' => 'fixture-transaction-'.$matches[1], 'merchant_id' => 'BROWSER-FIXTURE-MERCHANT',
-            'payment_type' => 'qris', 'status_code' => $status === 'pending' ? '201' : '200',
-            'transaction_status' => $status, 'fraud_status' => 'accept']);
+        return Http::response([
+            'order_id' => $matches[1],
+            'gross_amount' => '24999.00',
+            'currency' => 'IDR',
+            'transaction_id' => 'fixture-transaction-'.$matches[1],
+            'merchant_id' => 'BROWSER-FIXTURE-MERCHANT',
+            'payment_type' => 'qris',
+            'status_code' => $status === 'pending' ? '201' : '200',
+            'transaction_status' => $status,
+            'fraud_status' => 'accept'
+        ]);
     }
     throw new RuntimeException('Unexpected network request in isolated browser fixture.');
 });
@@ -95,8 +110,10 @@ if (($argv[1] ?? '') === 'sync-race') {
 }
 if (($argv[1] ?? '') === 'report') {
     $user = User::where('email', 'concurrent.midtrans@example.test')->sole();
-    echo json_encode(['race_certificates' => Certificate::where('user_id', $user->id)->count(),
-        'race_orders' => CertificateOrder::where('user_id', $user->id)->count()]);
+    echo json_encode([
+        'race_certificates' => Certificate::where('user_id', $user->id)->count(),
+        'race_orders' => CertificateOrder::where('user_id', $user->id)->count()
+    ]);
     exit;
 }
 if (($argv[1] ?? '') === 'pdf-evidence') {
@@ -128,7 +145,11 @@ Artisan::call('migrate', ['--force' => true]);
 Artisan::call('db:seed', ['--class' => OopyContentSeeder::class, '--force' => true]);
 Artisan::call('db:seed', ['--class' => CodingExerciseSeeder::class, '--force' => true]);
 foreach (['eligible', 'empty', 'concurrent', 'legacy'] as $kind) {
-    $user = User::create(['name' => 'Peserta Sandbox '.ucfirst($kind), 'email' => $kind.'.midtrans@example.test', 'password' => 'password123']);
+    $user = User::create([
+        'name' => 'Peserta Sandbox '.ucfirst($kind),
+        'email' => $kind.'.midtrans@example.test',
+        'password' => 'password123'
+    ]);
     if ($kind !== 'empty') {
         CertificationFixture::complete($user);
     }

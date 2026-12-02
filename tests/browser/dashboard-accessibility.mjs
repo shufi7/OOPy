@@ -4,13 +4,17 @@ import { cacheAssets, registerAccount } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8021';
 const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'msedge', headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 1000 },
-    ...(process.env.OOPY_DASHBOARD_STORAGE_STATE ? { storageState: process.env.OOPY_DASHBOARD_STORAGE_STATE } : {}) });
+const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    ...(process.env.OOPY_DASHBOARD_STORAGE_STATE ? { storageState: process.env.OOPY_DASHBOARD_STORAGE_STATE } : {})
+});
 await cacheAssets(context);
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+});
 const widths = [320, 360, 390, 768, 1024, 1366, 1440, 1600];
 const menu = page.getByRole('button', { name: 'Buka menu navigasi', exact: true });
 const mobileNavigation = page.locator('.site-navbar');
@@ -25,7 +29,11 @@ const contrast = async () => {
             const style = getComputedStyle(node);
             let surface = node;
             while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)' && surface.parentElement) surface = surface.parentElement;
-            return { text: node.textContent.trim(), color: style.color, background: getComputedStyle(surface).backgroundColor };
+            return {
+                text: node.textContent.trim(),
+                color: style.color,
+                background: getComputedStyle(surface).backgroundColor
+            };
         }));
     const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number)
         .map(value => value / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
@@ -140,12 +148,15 @@ try {
     for (const width of widths) {
         await page.setViewportSize({ width, height: 1000 });
         await page.evaluate(() => document.documentElement.style.fontSize = '200%');
-        const dimensions = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth,
+        const dimensions = await page.evaluate(() => ({
+            width: innerWidth,
+            scroll: document.documentElement.scrollWidth,
             controls: [...document.querySelectorAll('.oopy-dashboard a,.oopy-dashboard-topbar a,.oopy-dashboard-topbar button')]
                 .filter(node => node.checkVisibility()).map(node => {
                     const rect = node.getBoundingClientRect();
                     return { text: node.textContent.trim(), left: rect.left, right: rect.right, height: rect.height };
-                }) }));
+                })
+        }));
         assert.ok(dimensions.scroll <= width + 1, `200% text at ${width}: ${JSON.stringify(dimensions)}`);
         assert.ok(dimensions.controls.every(node => node.left >= 0 && node.right <= width + 1 && node.height >= 44), JSON.stringify(dimensions));
         await page.evaluate(() => document.documentElement.style.fontSize = '');

@@ -1,6 +1,6 @@
 # Dashboard Pengguna OOPy
 
-> Cakupan historis: dokumen Dashboard sebelum integrasi Coding dan Panel Admin. Pernyataan fitur yang belum terintegrasi serta angka tes berlaku pada tahap ini. Perkembangan berikutnya ada di [integrasi Dashboard](coding-dashboard-2026-11-05.md), [integrasi Admin](admin-coding-2026-11-05.md), dan [indeks dokumentasi](README.md).
+> Cakupan historis: dokumen Dashboard sebelum integrasi Coding dan Panel Admin. Pernyataan fitur yang belum terintegrasi serta angka tes berlaku pada tahap ini. Lihat [indeks dokumentasi](README.md) untuk panduan fitur saat ini.
 
 Dashboard pembelajaran berada di **GET /dashboard**, route name `dashboard`,
 dengan middleware `web`/`auth`. Guest diarahkan ke Login dan intended URL
@@ -136,8 +136,8 @@ dibaca, bukan disembunyikan. Avatar berupa inisial akun, tanpa gambar/upload bar
 ## File implementasi
 
 ```text
-app/Http/Controllers/DashboardController.php       (baru)
-app/Services/DashboardProgressService.php          (baru)
+app/Http/Controllers/Learning/DashboardController.php       (baru)
+app/Services/Learning/DashboardProgressService.php          (baru)
 resources/views/dashboard/index.blade.php          (baru)
 resources/views/dashboard/partials/navigation.blade.php
 resources/views/components/dashboard-icon.blade.php
@@ -162,7 +162,7 @@ php artisan test --compact
 node --test tests/js/*.test.js
 php artisan route:list
 php artisan migrate:status
-php vendor/bin/pint --test app/Http/Controllers/DashboardController.php app/Services/DashboardProgressService.php routes/web.php tests/Feature/DashboardTest.php
+php vendor/bin/pint --test app/Http/Controllers/Learning/DashboardController.php app/Services/Learning/DashboardProgressService.php routes/web.php tests/Feature/DashboardTest.php
 git diff --check
 node tests/browser/dashboard.mjs
 ```

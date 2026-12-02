@@ -5,10 +5,10 @@ namespace Tests\Support;
 use App\Models\Exercise;
 use App\Models\FinalExamAttempt;
 use App\Models\User;
-use App\Services\ChapterQuizService;
-use App\Services\CodingProgressService;
-use App\Services\FinalExamService;
-use App\Services\QuizGradingService;
+use App\Services\Coding\CodingProgressService;
+use App\Services\Evaluation\FinalExamService;
+use App\Services\Learning\ChapterQuizService;
+use App\Services\Learning\QuizGradingService;
 use Illuminate\Http\Request;
 
 class CertificationFixture
@@ -30,7 +30,9 @@ class CertificationFixture
         foreach (CodingProgressService::EXERCISES as $exercise) {
             $user->exerciseSubmissions()->create([
                 'exercise_id' => Exercise::where('exercise_key', $exercise['key'])->sole()->id,
-                'code' => 'test-fixture-only', 'status' => 'passed', 'score' => 100,
+                'code' => 'test-fixture-only',
+                'status' => 'passed',
+                'score' => 100,
             ]);
         }
         $request = Request::create('/evaluasi/attempts', 'POST');

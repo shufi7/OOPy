@@ -43,7 +43,11 @@ return new class extends Migration
         }
         Schema::dropIfExists('certificate_payment_attempts');
         Schema::table('certificate_orders', fn (Blueprint $table) => $table->dropColumn([
-            'provider', 'eligible_completed_at', 'paid_at', 'verified_at', 'paid_provider_order',
+            'provider',
+            'eligible_completed_at',
+            'paid_at',
+            'verified_at',
+            'paid_provider_order',
         ]));
     }
 };

@@ -1,7 +1,7 @@
 // Run with Playwright installed, a local Laravel server, and an installed browser.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { exercises } from './chapters.mjs';
+import { exercises } from './chapter-fixtures.mjs';
 import { cacheAssets } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8017';
@@ -9,11 +9,18 @@ const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'ms
 const page = await browser.newPage();
 await cacheAssets(page.context());
 const errors = [];
-page.on('pageerror', (error) => { errors.push(error.message); console.error(error.stack); });
+page.on('pageerror', (error) => {
+    errors.push(error.message);
+    console.error(error.stack);
+});
 page.on('dialog', (dialog) => dialog.accept());
 const role = (id, name) => page.locator(`#${id} [data-role="${name}"]`);
 const output = (id) => role(id, 'code-output').textContent();
-const waitReady = () => page.waitForFunction(() => [...document.querySelectorAll('[data-role="run-code"]')].every((b) => !b.disabled), null, { timeout: 110000 });
+const waitReady = () => page.waitForFunction(
+    () => [...document.querySelectorAll('[data-role="run-code"]')].every((b) => !b.disabled),
+    null,
+    { timeout: 110000 }
+);
 const edit = (id, name, code) => page.evaluate(({ id, name, code }) => {
     window.monaco.editor.getModel(window.monaco.Uri.parse(`file:///workspaces/${id}/${name}`)).setValue(code);
 }, { id, name, code });
@@ -22,7 +29,11 @@ const editProject = async (id, source) => {
 };
 const run = async (id, action = 'run-code') => {
     await role(id, action).click();
-    await page.waitForFunction((id) => !document.querySelector(`#${id} [data-role="run-code"]`).disabled, id, { timeout: 110000 });
+    await page.waitForFunction(
+        (id) => !document.querySelector(`#${id} [data-role="run-code"]`).disabled,
+        id,
+        { timeout: 110000 }
+    );
 };
 const job = (payload) => page.evaluate(async (payload) => {
     const { runtimeManager } = await import('/js/live-code/runtime-manager.js');
@@ -76,7 +87,11 @@ try {
     await run(a, 'check-code');
     assert.equal(await role(a, 'practice-percentage').textContent(), '0%');
     assert.match(await role(a, 'check-list').textContent(), /Rawa Bangkau/);
-    for (const [code, expected] of [['if True print(1)', /SyntaxError/], ['import missing_oopy_module', /ModuleNotFoundError/], ['input("Nama: ")', /input\(\).*belum didukung/]]) {
+    for (const [code, expected] of [
+        ['if True print(1)', /SyntaxError/],
+        ['import missing_oopy_module', /ModuleNotFoundError/],
+        ['input("Nama: ")', /input\(\).*belum didukung/]
+    ]) {
         await edit(a, 'main.py', code);
         await run(a);
         assert.match(await output(a), expected);
@@ -85,19 +100,51 @@ try {
     await run(a);
     assert.match(await output(a), /Output dibatasi/);
     assert.ok((await output(a)).length < 101000);
-    const partial = await job({ type: 'run', files: { 'main.py': 'print("partial-line", end="")' }, entryFile: 'main.py', checker: '' });
+    const partial = await job({
+        type: 'run',
+        files: { 'main.py': 'print("partial-line", end="")' },
+        entryFile: 'main.py',
+        checker: ''
+    });
     assert.ok(partial.some((message) => message.type === 'output' && message.chunks.some((chunk) => chunk.text.includes('partial-line'))));
     console.log('PASS: assertion feedback, syntax/import errors, unsupported input, output limit');
 
-    const custom = await job({ type: 'check', files: { 'start.py': 'from pkg.helper import value\nassert value == 42', 'pkg/__init__.py': '', 'pkg/helper.py': 'value = 42', 'a.py': '', 'b.py': '', 'c.py': '' }, entryFile: 'start.py', checker: 'assert value == 42' });
+    const custom = await job({
+        type: 'check',
+        files: {
+            'start.py': 'from pkg.helper import value\nassert value == 42',
+            'pkg/__init__.py': '',
+            'pkg/helper.py': 'value = 42',
+            'a.py': '',
+            'b.py': '',
+            'c.py': ''
+        },
+        entryFile: 'start.py',
+        checker: 'assert value == 42'
+    });
     assert.equal(custom.at(-1).type, 'done');
-    const isolated = await job({ type: 'run', files: { 'start.py': 'import pkg.helper' }, entryFile: 'start.py', checker: '' });
+    const isolated = await job({
+        type: 'run',
+        files: { 'start.py': 'import pkg.helper' },
+        entryFile: 'start.py',
+        checker: ''
+    });
     assert.match(isolated.at(-1).message, /ModuleNotFoundError/);
     const missing = await job({ type: 'run', files: { 'other.py': '' }, entryFile: 'start.py', checker: '' });
     assert.match(missing.at(-1).message, /Entry file.*tidak ditemukan/);
-    const checkerError = await job({ type: 'check', files: { 'main.py': 'value = 1' }, entryFile: 'main.py', checker: 'raise ValueError("checker rusak")' });
+    const checkerError = await job({
+        type: 'check',
+        files: { 'main.py': 'value = 1' },
+        entryFile: 'main.py',
+        checker: 'raise ValueError("checker rusak")'
+    });
     assert.match(checkerError.at(-1).message, /Checker Python Error/);
-    const emptyResults = await job({ type: 'check', files: { 'main.py': '' }, entryFile: 'main.py', checker: 'results = []' });
+    const emptyResults = await job({
+        type: 'check',
+        files: { 'main.py': '' },
+        entryFile: 'main.py',
+        checker: 'results = []'
+    });
     assert.equal(emptyResults.at(-1).type, 'error');
     // Same module name, different editor, then same-length immediate edit.
     await run(c);

@@ -22,8 +22,10 @@ class FinalExamTransitionTest extends TestCase
         foreach ($quiz->questions as $index => $question) {
             if ($index >= 15) {
                 $question->update([
-                    'question_type' => 'essay', 'question_text' => $legacy[$index]['question'],
-                    'correct_answer' => null, 'code_snippet' => null,
+                    'question_type' => 'essay',
+                    'question_text' => $legacy[$index]['question'],
+                    'correct_answer' => null,
+                    'code_snippet' => null,
                     'display_order' => $index === 19 ? 1 : $index + 1,
                 ]);
             }
@@ -49,22 +51,35 @@ class FinalExamTransitionTest extends TestCase
                 continue;
             }
             $question->update([
-                'question_type' => 'essay', 'question_text' => $legacy[$index]['question'],
-                'correct_answer' => null, 'code_snippet' => null,
+                'question_type' => 'essay',
+                'question_text' => $legacy[$index]['question'],
+                'correct_answer' => null,
+                'code_snippet' => null,
             ]);
         }
         $questions = $quiz->fresh()->questions;
         $this->actingAs(User::factory()->create())->postJson('/evaluasi/attempts')->assertStatus(503);
         $user = User::factory()->create();
         $old = FinalExamAttempt::create([
-            'user_id' => $user->id, 'quiz_id' => $quiz->id, 'snapshot' => $legacy,
-            'answers' => array_fill_keys(array_column($legacy, 'id'), null), 'status' => 'in_progress',
-            'duration_seconds' => 2400, 'passing_score' => 70, 'started_at' => now(), 'deadline_at' => now()->addMinutes(40),
+            'user_id' => $user->id,
+            'quiz_id' => $quiz->id,
+            'snapshot' => $legacy,
+            'answers' => array_fill_keys(array_column($legacy, 'id'), null),
+            'status' => 'in_progress',
+            'duration_seconds' => 2400,
+            'passing_score' => 70,
+            'started_at' => now(),
+            'deadline_at' => now()->addMinutes(40),
         ]);
         $finished = $old->replicate();
         $finished->forceFill([
-            'status' => 'completed', 'submitted_at' => now(), 'objective_score' => 80,
-            'objective_points' => 60, 'essay_points' => 20, 'essay_score' => 80, 'total_score' => 80,
+            'status' => 'completed',
+            'submitted_at' => now(),
+            'objective_score' => 80,
+            'objective_points' => 60,
+            'essay_points' => 20,
+            'essay_score' => 80,
+            'total_score' => 80,
         ])->save();
         $originalFinished = $finished->fresh()->getAttributes();
         $before = $questions->map->getAttributes()->all();
@@ -80,7 +95,11 @@ class FinalExamTransitionTest extends TestCase
         $this->assertSame($questions->take(15)->pluck('id')->all(), $active->take(15)->pluck('id')->all());
         foreach ($questions->slice(15) as $essay) {
             $this->assertSame('archived', $essay->fresh()->publication_status);
-            $this->assertDatabaseHas('questions', ['revision_of_id' => $essay->id, 'question_type' => 'code_fill', 'publication_status' => 'published']);
+            $this->assertDatabaseHas('questions', [
+                'revision_of_id' => $essay->id,
+                'question_type' => 'code_fill',
+                'publication_status' => 'published'
+            ]);
             $this->assertNotNull(app(QuestionBankService::class)->deletionError($essay->fresh()));
         }
         $this->assertSame($legacy, $old->fresh()->snapshot);

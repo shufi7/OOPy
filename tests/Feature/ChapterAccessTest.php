@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Material;
 use App\Models\QuizAttempt;
 use App\Models\User;
-use App\Services\ChapterQuizScoring;
+use App\Services\Learning\ChapterQuizScoring;
 use DOMDocument;
 use DOMXPath;
 use Tests\Feature\Quiz\QuizTestCase;
@@ -70,7 +70,8 @@ class ChapterAccessTest extends QuizTestCase
         foreach (['kelas-dan-objek', 'enkapsulasi', 'pewarisan', 'polimorfisme', 'kelas-abstrak'] as $slug) {
             $user->progress()->create([
                 'material_id' => Material::where('slug', $slug)->sole()->id,
-                'status' => 'completed', 'completed_at' => now(),
+                'status' => 'completed',
+                'completed_at' => now(),
             ]);
         }
         $this->assertAvailableCards(['dasar-pemrograman-oop']);

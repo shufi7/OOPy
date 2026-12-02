@@ -18,7 +18,15 @@ class MateriTest extends TestCase
         $cards = $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " materi-card ")]');
         $this->assertSame(7, $cards->length);
 
-        $slugs = ['dasar-pemrograman-oop', 'kelas-dan-objek', 'enkapsulasi', 'pewarisan', 'polimorfisme', 'kelas-abstrak', 'evaluasi-akhir'];
+        $slugs = [
+            'dasar-pemrograman-oop',
+            'kelas-dan-objek',
+            'enkapsulasi',
+            'pewarisan',
+            'polimorfisme',
+            'kelas-abstrak',
+            'evaluasi-akhir'
+        ];
         foreach ($slugs as $index => $slug) {
             $links = $xpath->query('.//a', $cards->item($index));
             $this->assertSame($index === 0 ? 1 : 0, $links->length);
@@ -43,7 +51,20 @@ class MateriTest extends TestCase
         $response->assertSee('aria-label="Breadcrumb"', false);
         $response->assertSee(route('home'))->assertSee(route('materi.index'));
 
-        foreach (['tujuan', 'apersepsi', 'nilai-tipe-data-variabel', 'operator-ekspresi', 'input-output', 'percabangan', 'perulangan-list', 'fungsi', 'prosedural-ke-oop', 'rangkuman', 'refleksi', 'kuis'] as $id) {
+        foreach ([
+            'tujuan',
+            'apersepsi',
+            'nilai-tipe-data-variabel',
+            'operator-ekspresi',
+            'input-output',
+            'percabangan',
+            'perulangan-list',
+            'fungsi',
+            'prosedural-ke-oop',
+            'rangkuman',
+            'refleksi',
+            'kuis'
+        ] as $id) {
             $response->assertSee('id="'.$id.'"', false)->assertSee('href="#'.$id.'"', false);
         }
 
@@ -238,7 +259,14 @@ class MateriTest extends TestCase
             foreach (['score', 'correct', 'incorrect', 'status', 'message', 'retry'] as $role) {
                 $this->assertStringContainsString('data-quiz="'.$role.'"', $html);
             }
-            foreach (['oopy-quiz-review', 'data-quiz="review"', 'Pembahasan', 'Jawaban kamu:', 'Jawaban benar:', 'Penjelasan:'] as $removed) {
+            foreach ([
+                'oopy-quiz-review',
+                'data-quiz="review"',
+                'Pembahasan',
+                'Jawaban kamu:',
+                'Jawaban benar:',
+                'Penjelasan:'
+            ] as $removed) {
                 $this->assertStringNotContainsString($removed, $html);
             }
             if ($response->viewData('nextChapter')) {
@@ -280,8 +308,13 @@ class MateriTest extends TestCase
         $html = view('materi.partials.section', [
             'number' => 1,
             'section' => [
-                'id' => 'contoh', 'title' => 'Contoh',
-                'tables' => [['caption' => '<script>alert(1)</script>', 'headers' => ['Jenis'], 'rows' => [[['code' => '<img src=x onerror=alert(2)>']]]]],
+                'id' => 'contoh',
+                'title' => 'Contoh',
+                'tables' => [[
+                    'caption' => '<script>alert(1)</script>',
+                    'headers' => ['Jenis'],
+                    'rows' => [[['code' => '<img src=x onerror=alert(2)>']]]
+                ]],
                 'output' => '<class \'str\'>',
                 'practice' => ['<b>Latihan</b>'],
             ],
@@ -327,7 +360,14 @@ class MateriTest extends TestCase
             'Menggabungkan ABC dengan inheritance dan polimorfisme.',
             'Menjelaskan bahwa ABC bersifat pilihan desain dalam Python, bukan syarat untuk semua polimorfisme.',
         ], $content['objectives']);
-        $this->assertSame(['apersepsi', 'membuat-abstract-base-class', 'abstract-method-method-konkret', 'kapan-abc-digunakan', 'ayo-coba-kelas-abstrak', 'ayo-berlatih-kelas-abstrak'], array_column($content['sections'], 'id'));
+        $this->assertSame([
+            'apersepsi',
+            'membuat-abstract-base-class',
+            'abstract-method-method-konkret',
+            'kapan-abc-digunakan',
+            'ayo-coba-kelas-abstrak',
+            'ayo-berlatih-kelas-abstrak'
+        ], array_column($content['sections'], 'id'));
         $this->assertCount(5, $content['summary']);
         $this->assertCount(3, $content['reflection']);
         $sections = array_column($content['sections'], null, 'id');
@@ -337,7 +377,14 @@ class MateriTest extends TestCase
         $this->assertSame(['SensorPH', 'SensorSuhu'], array_column($sections['membuat-abstract-base-class']['hierarchy']['children'], 'label'));
         $this->assertSame("OOPy\n29.5", $sections['abstract-method-method-konkret']['output']);
         $this->assertSame([1, 3, 1], array_column(array_slice($content['quiz'], 0, 3), 'correct'));
-        foreach (['Gambar 6.1', 'Bedah Kode', 'TypeError: SensorBelumLengkap', 'Abstract method dan method konkret', 'Class Biasa vs Abstract Base Class', 'Coba sendiri: Kontrak AlatPantau'] as $text) {
+        foreach ([
+            'Gambar 6.1',
+            'Bedah Kode',
+            'TypeError: SensorBelumLengkap',
+            'Abstract method dan method konkret',
+            'Class Biasa vs Abstract Base Class',
+            'Coba sendiri: Kontrak AlatPantau'
+        ] as $text) {
             $response->assertSee($text);
         }
         $this->assertSame('polimorfisme', $response->viewData('previousChapter')['slug']);
@@ -354,10 +401,23 @@ class MateriTest extends TestCase
         $html = view('materi.partials.section', [
             'number' => 1,
             'section' => [
-                'id' => 'kontrak', 'title' => 'Kontrak', 'breakdown' => ['<b>Uraian</b>'],
-                'hierarchy' => ['caption' => '<img src=x>', 'label' => 'Induk', 'contract' => '<script>', 'children' => [['label' => 'Anak', 'contract' => '<b>Method</b>']]],
-                'examples' => [['title' => '<img src=x>', 'paragraphs' => ['<script>'], 'code' => '<script>', 'output' => '<b>Output</b>']],
-                'instructions' => ['<script>'], 'exploration' => ['<img src=x>'],
+                'id' => 'kontrak',
+                'title' => 'Kontrak',
+                'breakdown' => ['<b>Uraian</b>'],
+                'hierarchy' => [
+                    'caption' => '<img src=x>',
+                    'label' => 'Induk',
+                    'contract' => '<script>',
+                    'children' => [['label' => 'Anak', 'contract' => '<b>Method</b>']]
+                ],
+                'examples' => [[
+                    'title' => '<img src=x>',
+                    'paragraphs' => ['<script>'],
+                    'code' => '<script>',
+                    'output' => '<b>Output</b>'
+                ]],
+                'instructions' => ['<script>'],
+                'exploration' => ['<img src=x>'],
             ],
         ])->render();
         foreach (['<img ', '<script>', '<b>'] as $markup) {

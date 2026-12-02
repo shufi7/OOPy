@@ -68,7 +68,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="oopy-dashboard-table-note">Nilai terbaik dari kuis yang telah kamu selesaikan. Nilai minimum kelulusan {{ \App\Services\ChapterQuizScoring::format(\App\Services\ChapterQuizScoring::passingScore()) }} dari 100. Jumlah jawaban benar yang diperlukan mengikuti jumlah soal pada percobaan.</p>
+                <p class="oopy-dashboard-table-note">Nilai terbaik dari kuis yang telah kamu selesaikan. Nilai minimum kelulusan {{ \App\Services\Learning\ChapterQuizScoring::format(\App\Services\Learning\ChapterQuizScoring::passingScore()) }} dari 100. Jumlah jawaban benar yang diperlukan mengikuti jumlah soal pada percobaan.</p>
             </section>
         </div>
 

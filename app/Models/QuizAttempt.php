@@ -16,7 +16,13 @@ class QuizAttempt extends LearningModel
 
     protected function casts(): array
     {
-        return ['quiz_id' => 'integer', 'user_id' => 'integer', 'score' => 'decimal:2', 'started_at' => 'datetime', 'completed_at' => 'datetime'];
+        return [
+            'quiz_id' => 'integer',
+            'user_id' => 'integer',
+            'score' => 'decimal:2',
+            'started_at' => 'datetime',
+            'completed_at' => 'datetime'
+        ];
     }
 
     protected function prepareForValidation(): void
@@ -32,7 +38,13 @@ class QuizAttempt extends LearningModel
             'status' => ['required', Rule::in(self::STATUSES)],
             'score' => ['nullable', 'numeric', 'between:0,100'],
             'started_at' => ['required', 'date'],
-            'completed_at' => ['nullable', 'date', 'after_or_equal:started_at', Rule::requiredIf($this->status !== 'in_progress'), Rule::prohibitedIf($this->status === 'in_progress')],
+            'completed_at' => [
+                'nullable',
+                'date',
+                'after_or_equal:started_at',
+                Rule::requiredIf($this->status !== 'in_progress'),
+                Rule::prohibitedIf($this->status === 'in_progress')
+            ],
         ];
     }
 

@@ -26,7 +26,15 @@ test('practice model scores twenty objective questions at five points each', () 
     assert.equal(questions.length, 20);
     assert.equal(questions.filter(q => q.type === 'multiple_choice').length, 10);
     assert.equal(questions.filter(q => q.type === 'code_fill').length, 10);
-    for (const [correct, passed] of [[0, false], [10, false], [13, false], [14, true], [16, true], [18, true], [20, true]]) {
+    for (const [correct, passed] of [
+        [0, false],
+        [10, false],
+        [13, false],
+        [14, true],
+        [16, true],
+        [18, true],
+        [20, true]
+    ]) {
         const session = answers(attempt(), correct);
         const result = gradeAttempt(session, questions, now + 1000);
         assert.equal(result.correct, correct);
@@ -52,7 +60,11 @@ test('code fill normalization preserves token boundaries and case, rejecting sub
     assert.equal(isCorrect(questions[10], 's e l f.nilai = nilai'), false);
     assert.equal(isCorrect(questions[11], 'return\nself._ph'), false);
     assert.equal(isCorrect(questions[12], 'super ( ).__init__( nama , lokasi )'), true);
-    assert.equal(isCorrect({ type: 'code_fill', code: 'item.__________()', answer: 'baca_data' }, '(baca_data)'), false);
+    assert.equal(isCorrect({
+        type: 'code_fill',
+        code: 'item.__________()',
+        answer: 'baca_data'
+    }, '(baca_data)'), false);
     assert.equal(codeTokens('baca_data + ;anything'), null);
     assert.equal(isCorrect(questions[16], ' self . nilai+kenaikan '), true);
     assert.equal(isCorrect(questions[11], 'return (self._ph)'), true);
@@ -70,7 +82,9 @@ test('code matching agrees with the Python-verified fixture corpus', () => {
 
 test('deadline persists across serialization; expired attempts finish once with elapsed time capped', () => {
     const session = answers(attempt(), 11);
-    session.current = 19; session.review = ['q20']; session.answers.q20 = 'ABC membuat kontrak eksplisit.';
+    session.current = 19;
+    session.review = ['q20'];
+    session.answers.q20 = 'ABC membuat kontrak eksplisit.';
     const saved = { ...emptyState(), active: session };
     const loaded = decodeState(JSON.stringify(saved), questions, settings);
     assert.equal(loaded.invalid, false);
@@ -118,7 +132,8 @@ test('malformed storage fails safely, invalid records are removed and stored tot
     assert.equal(recovered.state.history[0].result.metThreshold, false);
     ended.history.push({ id: 'invalid' });
     assert.equal(decodeState(JSON.stringify(ended), questions, settings).state.history.length, 1);
-    const active = attempt(); active.deadline += 1;
+    const active = attempt();
+    active.deadline += 1;
     assert.equal(decodeState(JSON.stringify({ ...emptyState(), active }), questions, settings).state.active, null);
 });
 
@@ -140,8 +155,16 @@ test('storage keeps unrelated quiz keys and merges immutable history without dup
 
 test('denied storage reads and writes notify clearly while preserving in-memory answers', () => {
     const messages = [];
-    const storage = new ExamStorage({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }, questions, settings, (message) => messages.push(message));
-    const active = attempt(); active.answers.q16 = 'Jawaban yang tetap ada.';
+    const storage = new ExamStorage({
+        getItem() {
+        throw new Error('blocked');
+    },
+        setItem() {
+        throw new Error('blocked');
+    }
+    }, questions, settings, (message) => messages.push(message));
+    const active = attempt();
+    active.answers.q16 = 'Jawaban yang tetap ada.';
     assert.equal(storage.save({ ...emptyState(), active }), false);
     assert.equal(storage.state.active.answers.q16, 'Jawaban yang tetap ada.');
     assert.ok(messages.some((message) => message.includes('tidak dapat dibaca')));
@@ -149,23 +172,38 @@ test('denied storage reads and writes notify clearly while preserving in-memory 
 });
 
 test('timer owns one interval and clears it on restart, stop and immediate expiry', () => {
-    const timers = new Map(); let sequence = 0; let ticks = 0;
-    const ticker = new ExamTicker((fn) => { timers.set(++sequence, fn); return sequence; }, (id) => timers.delete(id));
-    ticker.start(() => ticks++); ticker.start(() => ticks++);
+    const timers = new Map();
+    let sequence = 0;
+    let ticks = 0;
+    const ticker = new ExamTicker((fn) => {
+        timers.set(++sequence, fn);
+        return sequence;
+    }, (id) => timers.delete(id));
+    ticker.start(() => ticks++);
+    ticker.start(() => ticks++);
     assert.equal(timers.size, 1);
     assert.equal(ticks, 2);
     [...timers.values()][0]();
     assert.equal(ticks, 3);
-    ticker.stop(); assert.equal(timers.size, 0);
-    ticker.start(() => ticker.stop()); assert.equal(timers.size, 0);
+    ticker.stop();
+    assert.equal(timers.size, 0);
+    ticker.start(() => ticker.stop());
+    assert.equal(timers.size, 0);
 });
 
 test('default browser timers are called with the global receiver', () => {
     const original = { schedule: globalThis.setInterval, cancel: globalThis.clearInterval };
     let cancelled = false;
     try {
-        globalThis.setInterval = function (fn) { assert.equal(this, globalThis); return 7; };
-        globalThis.clearInterval = function (id) { assert.equal(this, globalThis); assert.equal(id, 7); cancelled = true; };
+        globalThis.setInterval = function (fn) {
+            assert.equal(this, globalThis);
+            return 7;
+        };
+        globalThis.clearInterval = function (id) {
+            assert.equal(this, globalThis);
+            assert.equal(id, 7);
+            cancelled = true;
+        };
         const ticker = new ExamTicker();
         ticker.start(() => {});
         ticker.stop();

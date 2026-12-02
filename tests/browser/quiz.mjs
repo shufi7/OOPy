@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { chapters } from './chapters.mjs';
+import { chapters } from './chapter-fixtures.mjs';
 import { cacheAssets, registerAccount, loginAccount, logoutAccount, answerQuiz, quizFixtures } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8017';
@@ -69,7 +69,14 @@ const layout = async label => {
 };
 const noSecrets = data => {
     for (const [key, value] of Object.entries(data)) {
-        assert.ok(!['correct', 'correct_answer', 'answer', 'answers', 'is_correct', 'explanation'].includes(key), `Secret field ${key}`);
+        assert.ok(![
+            'correct',
+            'correct_answer',
+            'answer',
+            'answers',
+            'is_correct',
+            'explanation'
+        ].includes(key), `Secret field ${key}`);
         if (value && typeof value === 'object') noSecrets(value);
     }
 };
@@ -83,8 +90,17 @@ try {
         await load(slug);
         const publicQuestions = JSON.parse(await part('questions').textContent());
         assert.equal(publicQuestions.length, 5);
-        assert.deepEqual(publicQuestions.map(q => q.type), ['multiple_choice', 'multiple_choice', 'multiple_choice', 'code_fill', 'code_fill']);
-        publicQuestions.forEach(question => { noSecrets(question); assert.ok(Number.isInteger(question.question_id)); });
+        assert.deepEqual(publicQuestions.map(q => q.type), [
+            'multiple_choice',
+            'multiple_choice',
+            'multiple_choice',
+            'code_fill',
+            'code_fill'
+        ]);
+        publicQuestions.forEach(question => {
+            noSecrets(question);
+            assert.ok(Number.isInteger(question.question_id));
+        });
         assert.equal(await page.locator('[data-quiz-next-link]').getAttribute('href'), `${base}/materi/${next}`);
         await gate(false);
         await layout(`${slug}-form`);
@@ -107,7 +123,10 @@ try {
             if ([3, 4].includes(correct)) await layout(`${slug}-${correct === 3 ? 'failed' : 'passed'}`);
             const body = response.request().postDataJSON();
             body.answers[0].answer = (body.answers[0].answer + 1) % 4;
-            const duplicate = await page.request.post(response.url(), { data: body, headers: { 'X-CSRF-TOKEN': await page.locator('meta[name="csrf-token"]').getAttribute('content') } });
+            const duplicate = await page.request.post(response.url(), {
+                data: body,
+                headers: { 'X-CSRF-TOKEN': await page.locator('meta[name="csrf-token"]').getAttribute('content') }
+            });
             assert.equal(duplicate.status(), 200);
             assert.deepEqual(await duplicate.json(), summary);
             await retry();
@@ -142,8 +161,12 @@ try {
     await registerAccount(page, base);
     let releaseProgress;
     let captureProgress;
-    const delayedProgress = new Promise(resolve => { releaseProgress = resolve; });
-    const capturedProgress = new Promise(resolve => { captureProgress = resolve; });
+    const delayedProgress = new Promise(resolve => {
+        releaseProgress = resolve;
+    });
+    const capturedProgress = new Promise(resolve => {
+        captureProgress = resolve;
+    });
     await page.route('**/kuis/progress', async route => {
         const snapshot = await route.fetch();
         captureProgress();
@@ -169,9 +192,15 @@ try {
     await gate(false);
     await page.unroute('**/kuis/attempts/*/submit');
     let release;
-    const barrier = new Promise(resolve => { release = resolve; });
+    const barrier = new Promise(resolve => {
+        release = resolve;
+    });
     let requests = 0;
-    await page.route('**/kuis/attempts/*/submit', async route => { requests++; await barrier; await route.continue(); });
+    await page.route('**/kuis/attempts/*/submit', async route => {
+        requests++;
+        await barrier;
+        await route.continue();
+    });
     await part('next').click();
     await page.waitForFunction(() => document.querySelector('[data-quiz="next"]').disabled);
     assert.equal(await part('next').textContent(), 'Menyimpan hasil…');
@@ -193,7 +222,10 @@ try {
     assert.equal(await part('form').isVisible(), false);
     assert.equal(await page.getByRole('link', { name: 'Masuk untuk Mengerjakan Kuis' }).isVisible(), true);
     await gate(false);
-    const guest = await page.request.post(`${base}/materi/${slug}/kuis/attempts`, { headers: { Accept: 'application/json', 'X-CSRF-TOKEN': await page.locator('meta[name="csrf-token"]').getAttribute('content') } });
+    const guest = await page.request.post(`${base}/materi/${slug}/kuis/attempts`, { headers: {
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': await page.locator('meta[name="csrf-token"]').getAttribute('content')
+    } });
     assert.equal(guest.status(), 401);
     assert.deepEqual(errors, []);
     console.log('PASS guest public reading, login CTA, authenticated endpoints, no JavaScript errors');

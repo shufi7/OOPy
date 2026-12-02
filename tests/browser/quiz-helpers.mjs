@@ -31,10 +31,22 @@ export async function cacheAssets(context) {
     }
     const directory = process.env.OOPY_ASSET_CACHE;
     if (!directory) return;
-    await context.route('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css', route => route.fulfill({ path: join(directory, 'bootstrap.min.css'), contentType: 'text/css' }));
-    await context.route('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js', route => route.fulfill({ path: join(directory, 'bootstrap.bundle.min.js'), contentType: 'application/javascript' }));
-    await context.route('https://fonts.googleapis.com/**', route => route.fulfill({ path: join(directory, 'font.css'), contentType: 'text/css' }));
-    await context.route('https://fonts.gstatic.com/**', route => route.fulfill({ path: join(directory, basename(new URL(route.request().url()).pathname)), contentType: 'font/ttf' }));
+    await context.route('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css', route => route.fulfill({
+        path: join(directory, 'bootstrap.min.css'),
+        contentType: 'text/css'
+    }));
+    await context.route('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js', route => route.fulfill({
+        path: join(directory, 'bootstrap.bundle.min.js'),
+        contentType: 'application/javascript'
+    }));
+    await context.route('https://fonts.googleapis.com/**', route => route.fulfill({
+        path: join(directory, 'font.css'),
+        contentType: 'text/css'
+    }));
+    await context.route('https://fonts.gstatic.com/**', route => route.fulfill({
+        path: join(directory, basename(new URL(route.request().url()).pathname)),
+        contentType: 'font/ttf'
+    }));
 }
 
 export async function registerAccount(page, base) {

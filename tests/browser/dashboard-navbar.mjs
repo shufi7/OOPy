@@ -4,8 +4,10 @@ import { cacheAssets, registerAccount } from './quiz-helpers.mjs';
 
 const base = process.env.OOPY_BASE_URL || 'http://127.0.0.1:8021';
 const browser = await chromium.launch({ channel: process.env.OOPY_BROWSER || 'msedge', headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 1000 },
-    ...(process.env.OOPY_DASHBOARD_STORAGE_STATE ? { storageState: process.env.OOPY_DASHBOARD_STORAGE_STATE } : {}) });
+const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    ...(process.env.OOPY_DASHBOARD_STORAGE_STATE ? { storageState: process.env.OOPY_DASHBOARD_STORAGE_STATE } : {})
+});
 await cacheAssets(context);
 const page = await context.newPage();
 const errors = [];
@@ -17,17 +19,26 @@ const settle = () => page.evaluate(() => new Promise(resolve => requestAnimation
 try {
     if (!process.env.OOPY_DASHBOARD_STORAGE_STATE) await registerAccount(page, base);
     let signature;
-    for (const [path, active] of [['/', 'Beranda'], ['/materi', 'Materi'], ['/coding', 'Coding'], ['/dashboard', 'Dashboard']]) {
+    for (const [path, active] of [
+        ['/', 'Beranda'],
+        ['/materi', 'Materi'],
+        ['/coding', 'Coding'],
+        ['/dashboard', 'Dashboard']
+    ]) {
         assert.equal((await page.goto(`${base}${path}`, { waitUntil: 'networkidle' })).status(), 200);
         await page.evaluate(() => document.fonts.ready);
         assert.equal(await nav.count(), 1);
         const current = await nav.evaluate(node => {
             const style = getComputedStyle(node);
             const logo = node.querySelector('.navbar-logo');
-            return { background: style.backgroundColor, border: style.borderRadius, shadow: style.boxShadow,
+            return {
+                background: style.backgroundColor,
+                border: style.borderRadius,
+                shadow: style.boxShadow,
                 logo: [logo.src, logo.width, logo.height],
                 links: [...node.querySelectorAll('a:not([data-dashboard-section])')].map(link => [link.textContent.trim(), link.href]),
-                font: getComputedStyle(node.querySelector('.nav-link')).fontSize };
+                font: getComputedStyle(node.querySelector('.nav-link')).fontSize
+            };
         });
         if (signature) assert.deepEqual(current, signature, `${path}: same shared navbar appearance and destinations`);
         else signature = current;

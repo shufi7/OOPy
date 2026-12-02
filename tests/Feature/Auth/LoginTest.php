@@ -66,7 +66,15 @@ class LoginTest extends TestCase
     public function test_unsafe_intended_urls_are_discarded(): void
     {
         $user = User::factory()->create();
-        foreach (['https://evil.example/phishing', '//evil.example', '/\\evil.example', 'javascript:alert(1)', 'http://localhost:9000/editor', 'http://user@localhost/editor', "/editor\r\nLocation: https://evil.example"] as $url) {
+        foreach ([
+            'https://evil.example/phishing',
+            '//evil.example',
+            '/\\evil.example',
+            'javascript:alert(1)',
+            'http://localhost:9000/editor',
+            'http://user@localhost/editor',
+            "/editor\r\nLocation: https://evil.example"
+        ] as $url) {
             Auth::forgetGuards();
             $this->withSession(['url.intended' => $url])->post('/login', ['email' => $user->email, 'password' => 'password'])
                 ->assertRedirect('/materi')->assertSessionMissing('url.intended');
