@@ -25,6 +25,7 @@ export function createLiveCode(root, config) {
     let running = false;
     let submitting = false;
     let completed = Boolean(config.completed);
+    const staticSubmission = config.persistence_enabled && config.authenticated && config.static_grading;
     const tabStrip = root.querySelector('.oopy-file-tabs');
 
     function revealActiveTab() {
@@ -41,7 +42,7 @@ export function createLiveCode(root, config) {
     function updateButtons() {
         const busy = running || submitting;
         runButton.disabled = !editor || runtimeManager.state !== 'ready' || busy;
-        checkButton.disabled = !editor || runtimeManager.state !== 'ready' || busy || !config.checker.trim();
+        checkButton.disabled = !editor || busy || (!staticSubmission && (runtimeManager.state !== 'ready' || !config.checker.trim()));
         checkButton.setAttribute('aria-busy', String(busy));
         checkButton.lastChild.textContent = submitting ? ' Verifikasi server...' : ' Submit';
         resetButton.disabled = !editor || busy;
@@ -120,15 +121,16 @@ export function createLiveCode(root, config) {
     }
 
     function execute(type) {
-        if (!editor || runtimeManager.state !== 'ready' || running || submitting) return;
-        if (type === 'check' && !config.checker.trim()) return;
+        const submitStatic = type === 'check' && staticSubmission;
+        if (!editor || running || submitting || (!submitStatic && runtimeManager.state !== 'ready')) return;
+        if (type === 'check' && !submitStatic && !config.checker.trim()) return;
         const files = Object.fromEntries([...models].map(([name, model]) => [name, model.getValue()]));
         const emptyFiles = Object.keys(files).filter(name => !files[name].trim());
         if (config.require_code && fileNames.length > 1 && emptyFiles.length) {
             clearResults();
             output.replaceChildren();
             appendOutput(`File belum lengkap: ${emptyFiles.join(', ')}. Tulis kode pada setiap file sebelum Run Code atau Submit.\n`, 'muted');
-            setStatus('ready', 'Lengkapi seluruh file proyek.');
+            if (!submitStatic) setStatus('ready', 'Lengkapi seluruh file proyek.');
             if (executionStatus) executionStatus.textContent = `File belum lengkap: ${emptyFiles.join(', ')}.`;
             selectFile(emptyFiles[0]);
             editor.focus();
@@ -138,9 +140,16 @@ export function createLiveCode(root, config) {
             clearResults();
             output.replaceChildren();
             appendOutput('Editor masih kosong. Tulis kode Python di main.py sebelum Run Code atau Submit.\n', 'muted');
-            setStatus('ready', 'Belum ada kode. Tulis program Python terlebih dahulu.');
+            if (!submitStatic) setStatus('ready', 'Belum ada kode. Tulis program Python terlebih dahulu.');
             if (executionStatus) executionStatus.textContent = 'Editor masih kosong. Tulis kode Python terlebih dahulu.';
             editor.focus();
+            return;
+        }
+        if (submitStatic) {
+            clearResults();
+            output.replaceChildren();
+            if (executionStatus) executionStatus.textContent = '';
+            submitOfficial(files);
             return;
         }
         running = true;

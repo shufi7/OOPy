@@ -10,6 +10,14 @@ class CodingGraderService
 {
     public function grade(string $exerciseKey, array $files): array
     {
+        $driver = config('coding.grader_driver', 'docker');
+        if ($driver === 'static') {
+            return app(StaticCodingGraderService::class)->grade($exerciseKey, $files);
+        }
+        if ($driver !== 'docker') {
+            throw new RuntimeException('Driver grader tidak dikenal.');
+        }
+
         $url = config('coding.grader_url');
         $token = config('coding.grader_token');
         if (! $url || ! $token) {
