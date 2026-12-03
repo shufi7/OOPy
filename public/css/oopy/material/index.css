@@ -36,7 +36,7 @@
 /* Thumbnail Materi */
 .materi-card-cover {
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     border-radius: 14px;
     margin-bottom: 18px;
